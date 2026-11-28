@@ -57,3 +57,7 @@ cd ShutterAlly
 | [jvm-adapters](jvm-adapters) | JVM 文件、媒体与图像适配 |
 | [demo](demo) | 命令行演示和开发回放 |
 | [docs](docs) | 设计、架构与历史验证记录 |
+
+## 许可证
+
+ShutterAlly 采用 [MIT 许可证](LICENSE)。第三方依赖适用各自的许可证。
