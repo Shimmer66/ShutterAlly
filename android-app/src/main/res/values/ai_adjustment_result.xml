@@ -1,0 +1,4 @@
+<resources>
+    <string name="ai_adjustment_current">当前已是目标参数</string>
+    <string name="ai_adjustment_undone">已撤销调参</string>
+</resources>

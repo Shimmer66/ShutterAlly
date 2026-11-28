@@ -1,0 +1,175 @@
+{
+  "$defs": {
+    "Actions": {
+      "additionalProperties": false,
+      "properties": {
+        "zoomRatio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Zoomratio"
+        },
+        "exposureEv": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exposureev"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "zoomRatio",
+        "exposureEv",
+        "color"
+      ],
+      "title": "Actions",
+      "type": "object"
+    },
+    "Actor": {
+      "enum": [
+        "PHOTOGRAPHER",
+        "SUBJECT"
+      ],
+      "title": "Actor",
+      "type": "string"
+    },
+    "Assessment": {
+      "enum": [
+        "CONTINUE",
+        "REVISE",
+        "CANNOT_JUDGE"
+      ],
+      "title": "Assessment",
+      "type": "string"
+    },
+    "Color": {
+      "additionalProperties": false,
+      "properties": {
+        "temperature": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "tint": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Tint",
+          "type": "number"
+        },
+        "contrast": {
+          "maximum": 1.5,
+          "minimum": 0.5,
+          "title": "Contrast",
+          "type": "number"
+        },
+        "saturation": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Saturation",
+          "type": "number"
+        },
+        "highlights": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Highlights",
+          "type": "number"
+        },
+        "shadows": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Shadows",
+          "type": "number"
+        }
+      },
+      "required": [
+        "temperature",
+        "tint",
+        "contrast",
+        "saturation",
+        "highlights",
+        "shadows"
+      ],
+      "title": "Color",
+      "type": "object"
+    },
+    "Goal": {
+      "enum": [
+        "COMPOSITION",
+        "BODY",
+        "EXPRESSION",
+        "LIGHT",
+        "COLOR"
+      ],
+      "title": "Goal",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assessment": {
+      "$ref": "#/$defs/Assessment"
+    },
+    "actor": {
+      "$ref": "#/$defs/Actor"
+    },
+    "goal": {
+      "$ref": "#/$defs/Goal"
+    },
+    "instruction": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Instruction",
+      "type": "string"
+    },
+    "evidence": {
+      "maxLength": 200,
+      "title": "Evidence",
+      "type": "string"
+    },
+    "needsDetail": {
+      "title": "Needsdetail",
+      "type": "boolean"
+    },
+    "actions": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Actions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "assessment",
+    "actor",
+    "goal",
+    "instruction",
+    "evidence",
+    "needsDetail",
+    "actions"
+  ],
+  "title": "Advice",
+  "type": "object"
+}

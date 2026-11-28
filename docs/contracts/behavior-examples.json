@@ -1,0 +1,1423 @@
+{
+  "contract_version": "v0.3",
+  "status": "constructed documentation examples, not App/model/user results",
+  "submission_cases": [
+    {
+      "id": "valid_then_expires",
+      "expiresAtNs": 250000000,
+      "validatedAtNs": 220000000,
+      "submittedAtNs": 240000000,
+      "invalidatedAtNs": null,
+      "exposedAtNs": 450000000,
+      "expectedAuthorized": true
+    },
+    {
+      "id": "cancel_before_submit",
+      "expiresAtNs": 250000000,
+      "validatedAtNs": 220000000,
+      "submittedAtNs": null,
+      "attemptedSubmitAtNs": 240000000,
+      "invalidatedAtNs": 230000000,
+      "exposedAtNs": null,
+      "expectedAuthorized": false
+    },
+    {
+      "id": "cancel_after_submit",
+      "expiresAtNs": 250000000,
+      "validatedAtNs": 220000000,
+      "submittedAtNs": 240000000,
+      "invalidatedAtNs": 260000000,
+      "exposedAtNs": 450000000,
+      "expectedAuthorized": true
+    }
+  ],
+  "group_ledger_trace": [
+    {
+      "event": "idle",
+      "reserved": 0,
+      "submitted": 0,
+      "processing": 0,
+      "free": 3,
+      "captureState": "NONE"
+    },
+    {
+      "event": "reserve_three",
+      "reserved": 3,
+      "submitted": 0,
+      "processing": 0,
+      "free": 0,
+      "captureState": "COLLECTING"
+    },
+    {
+      "event": "submit_first",
+      "reserved": 2,
+      "submitted": 1,
+      "processing": 0,
+      "free": 0,
+      "captureState": "COLLECTING"
+    },
+    {
+      "event": "cancel_releases_unused",
+      "reserved": 0,
+      "submitted": 1,
+      "processing": 0,
+      "free": 2,
+      "captureState": "STOPPING"
+    },
+    {
+      "event": "bytes_durable",
+      "reserved": 0,
+      "submitted": 0,
+      "processing": 1,
+      "free": 2,
+      "captureState": "SEALED"
+    },
+    {
+      "event": "processing_safe_end",
+      "reserved": 0,
+      "submitted": 0,
+      "processing": 0,
+      "free": 3,
+      "captureState": "SEALED"
+    }
+  ],
+  "export_operations": [
+    {
+      "action": "save",
+      "assetId": "asset-x",
+      "recipeRevision": "r1",
+      "operationId": "o1",
+      "expectedExportId": "e1",
+      "expectedGeneration": 0
+    },
+    {
+      "action": "save",
+      "assetId": "asset-x",
+      "recipeRevision": "r1",
+      "operationId": "o1",
+      "expectedExportId": "e1",
+      "expectedGeneration": 0
+    },
+    {
+      "action": "save",
+      "assetId": "asset-x",
+      "recipeRevision": "r1",
+      "operationId": "o2",
+      "expectedExportId": "e1",
+      "expectedGeneration": 0
+    },
+    {
+      "action": "save",
+      "assetId": "asset-x",
+      "recipeRevision": "r2",
+      "operationId": "edit1",
+      "expectedExportId": "e2",
+      "expectedGeneration": 0
+    },
+    {
+      "action": "external_missing",
+      "assetId": "asset-x",
+      "recipeRevision": "r1"
+    },
+    {
+      "action": "restore",
+      "assetId": "asset-x",
+      "recipeRevision": "r1",
+      "operationId": "restore1",
+      "expectedExportId": "e3",
+      "expectedGeneration": 1
+    },
+    {
+      "action": "restore",
+      "assetId": "asset-x",
+      "recipeRevision": "r1",
+      "operationId": "restore2",
+      "expectedExportId": "e3",
+      "expectedGeneration": 1
+    }
+  ],
+  "delete_publish_cases": [
+    {
+      "id": "delete_first",
+      "decisions": [
+        "DELETE_DECIDED",
+        "PUBLISH_REJECTED",
+        "PRIVATE_CLEANED",
+        "DELETE_COMMITTED"
+      ],
+      "publishedNewItem": false,
+      "deleteSuccess": true,
+      "actions": [
+        "delete_request",
+        "decide_delete",
+        "publish_attempt",
+        "private_cleanup"
+      ]
+    },
+    {
+      "id": "publish_first",
+      "decisions": [
+        "PUBLISHING",
+        "EXPORT_COMMITTED",
+        "DELETE_DECIDED",
+        "PRIVATE_CLEANED",
+        "DELETE_COMMITTED"
+      ],
+      "publishedNewItem": true,
+      "publicItemRetained": true,
+      "deleteSuccess": true,
+      "actions": [
+        "begin_publish",
+        "resolve_visible",
+        "delete_request",
+        "decide_delete",
+        "private_cleanup"
+      ]
+    },
+    {
+      "id": "unknown_publish",
+      "decisions": [
+        "PUBLISHING",
+        "PUBLISH_UNKNOWN",
+        "DELETE_REQUESTED"
+      ],
+      "deleteSuccess": false,
+      "mustReconcile": true,
+      "actions": [
+        "begin_publish",
+        "resolve_unknown",
+        "delete_request",
+        "try_finalize_delete"
+      ]
+    },
+    {
+      "id": "recover_pending_after_unknown",
+      "actions": [
+        "begin_publish",
+        "resolve_unknown",
+        "delete_request",
+        "recover_pending_cleanup",
+        "private_cleanup"
+      ],
+      "publishedNewItem": false,
+      "deleteSuccess": true
+    }
+  ],
+  "durable_decode_example": {
+    "previousRenderStartMs": 0,
+    "previousRenderEndMs": 1000,
+    "newBytesDurableMs": 100,
+    "newDecodeStartMs": 1000,
+    "newDecodeVerifiedMs": 1200,
+    "cameraReadyMs": 100,
+    "maxConcurrentFullPixelJobs": 1
+  },
+  "restore_cases": [
+    {
+      "privateResultValid": true,
+      "originalExists": false,
+      "oldRecipeExecutable": false,
+      "expected": "COPY_SAME_RESULT",
+      "originalDecodeState": "ABSENT"
+    },
+    {
+      "privateResultValid": false,
+      "originalExists": true,
+      "oldRecipeExecutable": true,
+      "expected": "REGENERATE_SAME_RECIPE",
+      "originalDecodeState": "VERIFIED"
+    },
+    {
+      "privateResultValid": false,
+      "originalExists": true,
+      "oldRecipeExecutable": false,
+      "expected": "CHOOSE_NEW_STYLE",
+      "originalDecodeState": "VERIFIED"
+    },
+    {
+      "privateResultValid": false,
+      "originalExists": false,
+      "oldRecipeExecutable": false,
+      "expected": "RECORD_ONLY",
+      "originalDecodeState": "ABSENT"
+    },
+    {
+      "privateResultValid": false,
+      "originalExists": true,
+      "originalDecodeState": "FAILED",
+      "oldRecipeExecutable": true,
+      "expected": "RECORD_ONLY"
+    }
+  ],
+  "metric_fixture": {
+    "events": [
+      {
+        "eventVersion": 1,
+        "eventName": "task_started",
+        "monotonicNs": 0,
+        "taskId": "t1"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "reference_confirmed",
+        "monotonicNs": 1000000000,
+        "taskId": "t1",
+        "referenceRevision": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_started",
+        "monotonicNs": 1500000000,
+        "taskId": "t1",
+        "attemptId": "at1"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "group_started",
+        "monotonicNs": 2500000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "groupId": "g1",
+        "requestedCount": 3
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 2800000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "requestId": "req-a1",
+        "captureId": "cap-a1",
+        "assetId": "a1",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g1"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 2900000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "requestId": "req-a1",
+        "captureId": "cap-a1",
+        "assetId": "a1",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g1",
+        "validatedAtNs": 2880000000,
+        "submittedAtNs": 2900000000,
+        "decisionReason": "VALID_AT_SUBMIT"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 3000000000,
+        "captureId": "cap-a1",
+        "assetId": "a1",
+        "exposedAtNs": 3000000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t1"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 3200000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "captureId": "cap-a1",
+        "assetId": "a1",
+        "groupId": "g1",
+        "sequenceInGroup": 0
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 3300000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "requestId": "req-a2",
+        "captureId": "cap-a2",
+        "assetId": "a2",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g1"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 3400000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "requestId": "req-a2",
+        "captureId": "cap-a2",
+        "assetId": "a2",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g1",
+        "validatedAtNs": 3380000000,
+        "submittedAtNs": 3400000000,
+        "decisionReason": "VALID_AT_SUBMIT"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 3500000000,
+        "assetId": "a1",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 3500000000,
+        "captureId": "cap-a2",
+        "assetId": "a2",
+        "exposedAtNs": 3500000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t1"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "quality_completed",
+        "monotonicNs": 3600000000,
+        "assetId": "a1",
+        "qualityVersion": "fixture-q1",
+        "usabilityState": "USABLE",
+        "clarityScore": 0.9
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 3700000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "captureId": "cap-a2",
+        "assetId": "a2",
+        "groupId": "g1",
+        "sequenceInGroup": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 3800000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "requestId": "req-a3",
+        "captureId": "cap-a3",
+        "assetId": "a3",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g1"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 3900000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "requestId": "req-a3",
+        "captureId": "cap-a3",
+        "assetId": "a3",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g1",
+        "validatedAtNs": 3880000000,
+        "submittedAtNs": 3900000000,
+        "decisionReason": "VALID_AT_SUBMIT"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 4000000000,
+        "assetId": "a2",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 4000000000,
+        "captureId": "cap-a3",
+        "assetId": "a3",
+        "exposedAtNs": 4000000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t1"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "quality_completed",
+        "monotonicNs": 4100000000,
+        "assetId": "a2",
+        "qualityVersion": "fixture-q1",
+        "usabilityState": "USABLE",
+        "clarityScore": 0.8
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 4200000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "captureId": "cap-a3",
+        "assetId": "a3",
+        "groupId": "g1",
+        "sequenceInGroup": 2
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "group_sealed",
+        "monotonicNs": 4200000000,
+        "taskId": "t1",
+        "groupId": "g1",
+        "stopReason": "COMPLETE",
+        "submittedCount": 3,
+        "bytesDurableCount": 3,
+        "failedCount": 0,
+        "unknownCount": 0
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 4500000000,
+        "assetId": "a3",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "quality_completed",
+        "monotonicNs": 4600000000,
+        "assetId": "a3",
+        "qualityVersion": "fixture-q1",
+        "usabilityState": "USABLE",
+        "clarityScore": 0.7
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "group_review_ready",
+        "monotonicNs": 4800000000,
+        "taskId": "t1",
+        "groupId": "g1",
+        "rankVersion": "fixture-rank",
+        "recommendedAssetIds": [
+          "a1"
+        ]
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_ended",
+        "monotonicNs": 7000000000,
+        "taskId": "t1",
+        "attemptId": "at1",
+        "outcome": "success"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "export_intent_accepted",
+        "monotonicNs": 8500000000,
+        "taskId": "t1",
+        "assetId": "a1",
+        "recipeRevision": "recipe-1",
+        "exportId": "ex-a1",
+        "operationId": "op-a1",
+        "destinationKey": "public-images:ai-camera",
+        "copyGeneration": 0
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "export_committed",
+        "monotonicNs": 9000000000,
+        "taskId": "t1",
+        "assetId": "a1",
+        "recipeRevision": "recipe-1",
+        "exportId": "ex-a1",
+        "destinationKey": "public-images:ai-camera",
+        "copyGeneration": 0,
+        "uriPublishedVerified": true
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_ended",
+        "monotonicNs": 10000000000,
+        "taskId": "t1",
+        "outcome": "success"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_started",
+        "monotonicNs": 100000000000,
+        "taskId": "t2"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "reference_confirmed",
+        "monotonicNs": 101000000000,
+        "taskId": "t2",
+        "referenceRevision": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_started",
+        "monotonicNs": 101500000000,
+        "taskId": "t2",
+        "attemptId": "at2"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "group_started",
+        "monotonicNs": 102500000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "groupId": "g2",
+        "requestedCount": 3
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 102800000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "requestId": "req-a4",
+        "captureId": "cap-a4",
+        "assetId": "a4",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g2"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 102900000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "requestId": "req-a4",
+        "captureId": "cap-a4",
+        "assetId": "a4",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g2",
+        "validatedAtNs": 102880000000,
+        "submittedAtNs": 102900000000,
+        "decisionReason": "VALID_AT_SUBMIT"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 103000000000,
+        "captureId": "cap-a4",
+        "assetId": "a4",
+        "exposedAtNs": 103000000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t2"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 103200000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "captureId": "cap-a4",
+        "assetId": "a4",
+        "groupId": "g2",
+        "sequenceInGroup": 0
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 103300000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "requestId": "req-a5",
+        "captureId": "cap-a5",
+        "assetId": "a5",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g2"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 103400000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "requestId": "req-a5",
+        "captureId": "cap-a5",
+        "assetId": "a5",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g2",
+        "validatedAtNs": 103380000000,
+        "submittedAtNs": 103400000000,
+        "decisionReason": "VALID_AT_SUBMIT"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 103500000000,
+        "assetId": "a4",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 103500000000,
+        "captureId": "cap-a5",
+        "assetId": "a5",
+        "exposedAtNs": 103500000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t2"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "quality_completed",
+        "monotonicNs": 103600000000,
+        "assetId": "a4",
+        "qualityVersion": "fixture-q1",
+        "usabilityState": "UNUSABLE",
+        "clarityScore": 0.8
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 103700000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "captureId": "cap-a5",
+        "assetId": "a5",
+        "groupId": "g2",
+        "sequenceInGroup": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 103800000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "requestId": "req-a6",
+        "captureId": "cap-a6",
+        "assetId": "a6",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g2"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 103900000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "requestId": "req-a6",
+        "captureId": "cap-a6",
+        "assetId": "a6",
+        "mode": "MANUAL",
+        "captureMode": "GROUP",
+        "groupId": "g2",
+        "validatedAtNs": 103880000000,
+        "submittedAtNs": 103900000000,
+        "decisionReason": "VALID_AT_SUBMIT"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 104000000000,
+        "assetId": "a5",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 104000000000,
+        "captureId": "cap-a6",
+        "assetId": "a6",
+        "exposedAtNs": 104000000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t2"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "quality_completed",
+        "monotonicNs": 104100000000,
+        "assetId": "a5",
+        "qualityVersion": "fixture-q1",
+        "usabilityState": "UNUSABLE",
+        "clarityScore": 0.7
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 104200000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "captureId": "cap-a6",
+        "assetId": "a6",
+        "groupId": "g2",
+        "sequenceInGroup": 2
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "group_sealed",
+        "monotonicNs": 104200000000,
+        "taskId": "t2",
+        "groupId": "g2",
+        "stopReason": "COMPLETE",
+        "submittedCount": 3,
+        "bytesDurableCount": 3,
+        "failedCount": 0,
+        "unknownCount": 0
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 104500000000,
+        "assetId": "a6",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "quality_completed",
+        "monotonicNs": 104600000000,
+        "assetId": "a6",
+        "qualityVersion": "fixture-q1",
+        "usabilityState": "UNUSABLE",
+        "clarityScore": 0.6
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "group_review_ready",
+        "monotonicNs": 104800000000,
+        "taskId": "t2",
+        "groupId": "g2",
+        "rankVersion": "fixture-rank",
+        "recommendedAssetIds": []
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_ended",
+        "monotonicNs": 106000000000,
+        "taskId": "t2",
+        "attemptId": "at2",
+        "outcome": "failure"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_ended",
+        "monotonicNs": 130000000000,
+        "taskId": "t2",
+        "outcome": "failure"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_started",
+        "monotonicNs": 200000000000,
+        "taskId": "t3"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "reference_confirmed",
+        "monotonicNs": 201000000000,
+        "taskId": "t3",
+        "referenceRevision": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_started",
+        "monotonicNs": 201500000000,
+        "taskId": "t3",
+        "attemptId": "at3a"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_failed",
+        "monotonicNs": 201900000000,
+        "taskId": "t3",
+        "attemptId": "at3a",
+        "requestId": "failed-request",
+        "captureId": "failed-capture",
+        "reason": "PRE_SUBMIT_FAILURE"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_ended",
+        "monotonicNs": 202000000000,
+        "taskId": "t3",
+        "attemptId": "at3a",
+        "outcome": "failure"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_started",
+        "monotonicNs": 202000000000,
+        "taskId": "t3",
+        "attemptId": "at3b"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "arm_started",
+        "monotonicNs": 202000000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "armGeneration": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "group_started",
+        "monotonicNs": 203500000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "groupId": "g3",
+        "requestedCount": 3
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 203800000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "requestId": "req-a7",
+        "captureId": "cap-a7",
+        "assetId": "a7",
+        "mode": "AUTO",
+        "captureMode": "GROUP",
+        "groupId": "g3"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 203900000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "requestId": "req-a7",
+        "captureId": "cap-a7",
+        "assetId": "a7",
+        "mode": "AUTO",
+        "captureMode": "GROUP",
+        "groupId": "g3",
+        "validatedAtNs": 203880000000,
+        "submittedAtNs": 203900000000,
+        "decisionReason": "VALID_AT_SUBMIT",
+        "armGeneration": 1,
+        "eligibilityExpiresAtNs": 204150000000,
+        "cameraSessionId": "cam-t3",
+        "referenceRevision": 1,
+        "transformRevision": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 204000000000,
+        "captureId": "cap-a7",
+        "assetId": "a7",
+        "exposedAtNs": 204000000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t3"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 204200000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "captureId": "cap-a7",
+        "assetId": "a7",
+        "groupId": "g3",
+        "sequenceInGroup": 0
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 204300000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "requestId": "req-a8",
+        "captureId": "cap-a8",
+        "assetId": "a8",
+        "mode": "AUTO",
+        "captureMode": "GROUP",
+        "groupId": "g3"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 204400000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "requestId": "req-a8",
+        "captureId": "cap-a8",
+        "assetId": "a8",
+        "mode": "AUTO",
+        "captureMode": "GROUP",
+        "groupId": "g3",
+        "validatedAtNs": 204380000000,
+        "submittedAtNs": 204400000000,
+        "decisionReason": "VALID_AT_SUBMIT",
+        "armGeneration": 1,
+        "eligibilityExpiresAtNs": 204650000000,
+        "cameraSessionId": "cam-t3",
+        "referenceRevision": 1,
+        "transformRevision": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 204500000000,
+        "assetId": "a7",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 204500000000,
+        "captureId": "cap-a8",
+        "assetId": "a8",
+        "exposedAtNs": 204500000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t3"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "quality_completed",
+        "monotonicNs": 204600000000,
+        "assetId": "a7",
+        "qualityVersion": "fixture-q1",
+        "usabilityState": "UNUSABLE",
+        "clarityScore": 0.95
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 204700000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "captureId": "cap-a8",
+        "assetId": "a8",
+        "groupId": "g3",
+        "sequenceInGroup": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 204800000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "requestId": "req-a9",
+        "captureId": "cap-a9",
+        "assetId": "a9",
+        "mode": "AUTO",
+        "captureMode": "GROUP",
+        "groupId": "g3"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 204900000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "requestId": "req-a9",
+        "captureId": "cap-a9",
+        "assetId": "a9",
+        "mode": "AUTO",
+        "captureMode": "GROUP",
+        "groupId": "g3",
+        "validatedAtNs": 204880000000,
+        "submittedAtNs": 204900000000,
+        "decisionReason": "VALID_AT_SUBMIT",
+        "armGeneration": 1,
+        "eligibilityExpiresAtNs": 205150000000,
+        "cameraSessionId": "cam-t3",
+        "referenceRevision": 1,
+        "transformRevision": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 205000000000,
+        "assetId": "a8",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 205000000000,
+        "captureId": "cap-a9",
+        "assetId": "a9",
+        "exposedAtNs": 205000000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t3"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "quality_completed",
+        "monotonicNs": 205100000000,
+        "assetId": "a8",
+        "qualityVersion": "fixture-q1",
+        "usabilityState": "USABLE",
+        "clarityScore": 0.8
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 205200000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "captureId": "cap-a9",
+        "assetId": "a9",
+        "groupId": "g3",
+        "sequenceInGroup": 2
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "group_sealed",
+        "monotonicNs": 205200000000,
+        "taskId": "t3",
+        "groupId": "g3",
+        "stopReason": "COMPLETE",
+        "submittedCount": 3,
+        "bytesDurableCount": 3,
+        "failedCount": 0,
+        "unknownCount": 0
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "arm_ended",
+        "monotonicNs": 205200000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "armGeneration": 1,
+        "reason": "GROUP_CAPTURE_ENDED"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 205500000000,
+        "assetId": "a9",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "quality_completed",
+        "monotonicNs": 205600000000,
+        "assetId": "a9",
+        "qualityVersion": "fixture-q1",
+        "usabilityState": "UNUSABLE",
+        "clarityScore": 0.4
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "group_review_ready",
+        "monotonicNs": 205800000000,
+        "taskId": "t3",
+        "groupId": "g3",
+        "rankVersion": "fixture-rank",
+        "recommendedAssetIds": [
+          "a7"
+        ]
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_ended",
+        "monotonicNs": 208000000000,
+        "taskId": "t3",
+        "attemptId": "at3b",
+        "outcome": "success"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "export_intent_accepted",
+        "monotonicNs": 218500000000,
+        "taskId": "t3",
+        "assetId": "a8",
+        "recipeRevision": "recipe-1",
+        "exportId": "ex-a8",
+        "operationId": "op-a8",
+        "destinationKey": "public-images:ai-camera",
+        "copyGeneration": 0
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "export_committed",
+        "monotonicNs": 219000000000,
+        "taskId": "t3",
+        "assetId": "a8",
+        "recipeRevision": "recipe-1",
+        "exportId": "ex-a8",
+        "destinationKey": "public-images:ai-camera",
+        "copyGeneration": 0,
+        "uriPublishedVerified": true
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_ended",
+        "monotonicNs": 220000000000,
+        "taskId": "t3",
+        "outcome": "success"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_started",
+        "monotonicNs": 300000000000,
+        "taskId": "t4"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_ended",
+        "monotonicNs": 305000000000,
+        "taskId": "t4",
+        "outcome": "exit"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_started",
+        "monotonicNs": 400000000000,
+        "taskId": "t5"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_started",
+        "monotonicNs": 400000000000,
+        "taskId": "t5",
+        "attemptId": "at5"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "arm_started",
+        "monotonicNs": 400000000000,
+        "taskId": "t5",
+        "attemptId": "at5",
+        "armGeneration": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_ended",
+        "monotonicNs": 430000000000,
+        "taskId": "t5",
+        "outcome": "timeout"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_ended",
+        "monotonicNs": 430000000000,
+        "taskId": "t5",
+        "attemptId": "at5",
+        "outcome": "timeout"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "arm_ended",
+        "monotonicNs": 430000000000,
+        "taskId": "t5",
+        "attemptId": "at5",
+        "armGeneration": 1,
+        "reason": "TIMEOUT"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_started",
+        "monotonicNs": 500000000000,
+        "taskId": "t6"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_started",
+        "monotonicNs": 501000000000,
+        "taskId": "t6",
+        "attemptId": "at6"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "arm_started",
+        "monotonicNs": 502000000000,
+        "taskId": "t6",
+        "attemptId": "at6",
+        "armGeneration": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_accepted",
+        "monotonicNs": 503800000000,
+        "taskId": "t6",
+        "attemptId": "at6",
+        "requestId": "req-a10",
+        "captureId": "cap-a10",
+        "assetId": "a10",
+        "mode": "AUTO",
+        "captureMode": "SINGLE"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_submitted",
+        "monotonicNs": 503900000000,
+        "taskId": "t6",
+        "attemptId": "at6",
+        "requestId": "req-a10",
+        "captureId": "cap-a10",
+        "assetId": "a10",
+        "mode": "AUTO",
+        "captureMode": "SINGLE",
+        "validatedAtNs": 503880000000,
+        "submittedAtNs": 503900000000,
+        "decisionReason": "VALID_AT_SUBMIT",
+        "armGeneration": 1,
+        "eligibilityExpiresAtNs": 504150000000,
+        "cameraSessionId": "cam-t6",
+        "referenceRevision": 0,
+        "transformRevision": 1
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "capture_exposed",
+        "monotonicNs": 504000000000,
+        "captureId": "cap-a10",
+        "assetId": "a10",
+        "exposedAtNs": 504000000000,
+        "measurementGrade": "DIRECT",
+        "taskId": "t6"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "original_bytes_durable",
+        "monotonicNs": 504200000000,
+        "taskId": "t6",
+        "attemptId": "at6",
+        "captureId": "cap-a10",
+        "assetId": "a10"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "arm_ended",
+        "monotonicNs": 504200000000,
+        "taskId": "t6",
+        "attemptId": "at6",
+        "armGeneration": 1,
+        "reason": "SINGLE_CAPTURE_ENDED"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "image_decode_verified",
+        "monotonicNs": 504500000000,
+        "assetId": "a10",
+        "decoderVersion": "fixture-decoder"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "attempt_ended",
+        "monotonicNs": 506000000000,
+        "taskId": "t6",
+        "attemptId": "at6",
+        "outcome": "success"
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "export_intent_accepted",
+        "monotonicNs": 513500000000,
+        "taskId": "t6",
+        "assetId": "a10",
+        "recipeRevision": "recipe-1",
+        "exportId": "ex-a10",
+        "operationId": "op-a10",
+        "destinationKey": "public-images:ai-camera",
+        "copyGeneration": 0
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "export_committed",
+        "monotonicNs": 514000000000,
+        "taskId": "t6",
+        "assetId": "a10",
+        "recipeRevision": "recipe-1",
+        "exportId": "ex-a10",
+        "destinationKey": "public-images:ai-camera",
+        "copyGeneration": 0,
+        "uriPublishedVerified": true
+      },
+      {
+        "eventVersion": 1,
+        "eventName": "task_ended",
+        "monotonicNs": 515000000000,
+        "taskId": "t6",
+        "outcome": "success"
+      }
+    ],
+    "objective_quality_labels": {
+      "a1": true,
+      "a2": true,
+      "a3": true,
+      "a4": false,
+      "a5": false,
+      "a6": false,
+      "a7": false,
+      "a8": true,
+      "a9": false,
+      "a10": true
+    },
+    "satisfaction_labels": [
+      {
+        "taskId": "t1",
+        "assetId": "a1",
+        "satisfied": true,
+        "confirmedAtNs": 10000000000
+      },
+      {
+        "taskId": "t3",
+        "assetId": "a8",
+        "satisfied": true,
+        "confirmedAtNs": 220000000000
+      },
+      {
+        "taskId": "t6",
+        "assetId": "a10",
+        "satisfied": true,
+        "confirmedAtNs": 515000000000
+      }
+    ],
+    "shootable_windows": [
+      {
+        "windowId": "w1",
+        "startNs": 204450000000,
+        "endNs": 204950000000,
+        "taskId": "t3"
+      },
+      {
+        "windowId": "w2",
+        "startNs": 503800000000,
+        "endNs": 504300000000,
+        "taskId": "t6"
+      },
+      {
+        "windowId": "w3",
+        "startNs": 405000000000,
+        "endNs": 406000000000,
+        "taskId": "t5"
+      },
+      {
+        "windowId": "w4",
+        "startNs": 410000000000,
+        "endNs": 411000000000,
+        "taskId": "t5"
+      },
+      {
+        "windowId": "w5",
+        "startNs": 420000000000,
+        "endNs": 421000000000,
+        "taskId": "t5"
+      }
+    ],
+    "followup_labels": [],
+    "expected": {
+      "M-01_success_seconds": [
+        10,
+        20,
+        15
+      ],
+      "M-01_censored_tasks": 3,
+      "M-02_ratio": 0.5,
+      "M-03_additional_attempts": 1,
+      "M-04_ratio": 0.5,
+      "M-05_ratio": 0.6,
+      "M-06_ratio": 0.5,
+      "M-07_status": "UNAVAILABLE",
+      "M-08_ratio": 0.3333333333333333,
+      "M-09_top1": 0.5,
+      "M-09_bad_group_abstention": 1.0,
+      "M-10_ratio": 0.5,
+      "M-09_clarity_baseline": 0.5
+    }
+  }
+}

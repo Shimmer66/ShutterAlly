@@ -1,0 +1,171 @@
+{
+  "contract_version": "v0.3",
+  "event_schema": "event-schema.json",
+  "metrics": {
+    "M-01": {
+      "events": [
+        "task_started",
+        "task_ended",
+        "export_committed"
+      ],
+      "join_fields": [
+        "taskId",
+        "assetId"
+      ],
+      "manual_labels": [
+        "satisfaction_label"
+      ],
+      "definition": "首张同时满足满意确认与已发布的照片；失败／超时删失",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success."
+    },
+    "M-02": {
+      "events": [
+        "original_bytes_durable",
+        "image_decode_verified",
+        "image_decode_failed",
+        "capture_failed"
+      ],
+      "join_fields": [
+        "assetId",
+        "captureId"
+      ],
+      "manual_labels": [
+        "objective_quality_label"
+      ],
+      "definition": "可判定原片质量；失败／未知单列",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success."
+    },
+    "M-03": {
+      "events": [
+        "attempt_started",
+        "attempt_ended",
+        "capture_exposed",
+        "capture_exposure_unknown",
+        "original_bytes_durable"
+      ],
+      "join_fields": [
+        "taskId",
+        "attemptId",
+        "captureId"
+      ],
+      "manual_labels": [],
+      "definition": "追加尝试和曝光／原片数分开报告",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success."
+    },
+    "M-04": {
+      "events": [
+        "arm_started",
+        "arm_ended",
+        "capture_submitted",
+        "capture_exposed",
+        "capture_exposure_unknown"
+      ],
+      "join_fields": [
+        "taskId",
+        "attemptId",
+        "captureId"
+      ],
+      "manual_labels": [
+        "auto_exposure_quality_label"
+      ],
+      "definition": "摄影质量误触发按实际可判定曝光；逻辑越权另按提交决定",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success."
+    },
+    "M-05": {
+      "events": [
+        "capture_exposed",
+        "capture_exposure_unknown"
+      ],
+      "join_fields": [
+        "captureId"
+      ],
+      "manual_labels": [
+        "shootable_window_label"
+      ],
+      "definition": "曝光匹配人工 windowId，未知不计命中",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success."
+    },
+    "M-06": {
+      "events": [
+        "task_started",
+        "task_ended",
+        "reference_confirmed",
+        "export_committed"
+      ],
+      "join_fields": [
+        "taskId"
+      ],
+      "manual_labels": [],
+      "definition": "总体任务完成率与参考确认后转化分开",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success."
+    },
+    "M-07": {
+      "events": [],
+      "join_fields": [
+        "researchParticipantId"
+      ],
+      "manual_labels": [
+        "followup_opportunity_label",
+        "followup_choice_label"
+      ],
+      "definition": "无后续标签为不可计算，不从临时 session 推断",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success."
+    },
+    "M-08": {
+      "events": [
+        "group_started",
+        "group_sealed",
+        "original_bytes_durable",
+        "quality_unknown"
+      ],
+      "join_fields": [
+        "taskId",
+        "groupId",
+        "assetId"
+      ],
+      "manual_labels": [
+        "objective_quality_label"
+      ],
+      "definition": "全部组均在分母框架，未知组单列",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success."
+    },
+    "M-09": {
+      "events": [
+        "group_review_ready",
+        "original_bytes_durable",
+        "quality_unknown",
+        "quality_completed"
+      ],
+      "join_fields": [
+        "groupId",
+        "assetId"
+      ],
+      "manual_labels": [
+        "objective_quality_label"
+      ],
+      "definition": "条件 Top-1、全坏拒绝、固定第一张／清晰度基线分别计算",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success.",
+      "optional_machine_fields": [
+        "clarityScore"
+      ],
+      "missing_baseline_policy": "If clarityScore is absent, report that baseline UNAVAILABLE, not zero."
+    },
+    "M-10": {
+      "events": [
+        "task_started",
+        "task_ended",
+        "export_committed"
+      ],
+      "join_fields": [
+        "taskId",
+        "assetId"
+      ],
+      "manual_labels": [
+        "satisfaction_label"
+      ],
+      "definition": "全部任务中有满意且保存照片的比例",
+      "missing_policy": "Report UNAVAILABLE/UNKNOWN when required labels or reliable timing are absent; never substitute zero or success."
+    }
+  },
+  "join_policy": "Join transitively through available keys. A key is not required on every event; missing required linkage yields UNKNOWN."
+}

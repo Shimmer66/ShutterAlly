@@ -1,0 +1,70 @@
+{
+  "scope": "Desktop JVM heap limits only. Two warmups and five measured renders per process, unique outputs. Does not model native/camera memory or sustained Android use.",
+  "results": [
+    {
+      "version": "baseline",
+      "case": "render",
+      "maxHeapMiB": 128,
+      "exitCode": 0,
+      "outOfMemory": false,
+      "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24"
+    },
+    {
+      "version": "optimized",
+      "case": "render",
+      "maxHeapMiB": 128,
+      "exitCode": 0,
+      "outOfMemory": false,
+      "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24"
+    },
+    {
+      "version": "baseline",
+      "case": "render-rotate",
+      "maxHeapMiB": 128,
+      "exitCode": 0,
+      "outOfMemory": false,
+      "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867"
+    },
+    {
+      "version": "optimized",
+      "case": "render-rotate",
+      "maxHeapMiB": 128,
+      "exitCode": 0,
+      "outOfMemory": false,
+      "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867"
+    },
+    {
+      "version": "baseline",
+      "case": "render",
+      "maxHeapMiB": 192,
+      "exitCode": 0,
+      "outOfMemory": false,
+      "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24"
+    },
+    {
+      "version": "optimized",
+      "case": "render",
+      "maxHeapMiB": 192,
+      "exitCode": 0,
+      "outOfMemory": false,
+      "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24"
+    },
+    {
+      "version": "baseline",
+      "case": "render-rotate",
+      "maxHeapMiB": 192,
+      "exitCode": 0,
+      "outOfMemory": false,
+      "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867"
+    },
+    {
+      "version": "optimized",
+      "case": "render-rotate",
+      "maxHeapMiB": 192,
+      "exitCode": 0,
+      "outOfMemory": false,
+      "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867"
+    }
+  ],
+  "allOptimizedSucceeded": true
+}

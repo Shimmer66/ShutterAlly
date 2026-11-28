@@ -1,0 +1,4 @@
+<full-backup-content>
+    <exclude domain="sharedpref" path="private_api.xml" />
+    <exclude domain="sharedpref" path="photo_intent.xml" />
+</full-backup-content>

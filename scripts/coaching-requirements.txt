@@ -1,0 +1,2 @@
+# Optional local CPU observation adapter; isolated from the Gradle/JVM build.
+mediapipe==0.10.21

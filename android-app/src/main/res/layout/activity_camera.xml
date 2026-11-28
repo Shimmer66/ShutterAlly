@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#000000">
+    <include layout="@layout/camera_toolbar" />
+    <FrameLayout android:id="@+id/viewfinder" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <include layout="@layout/viewfinder" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
+    </FrameLayout>
+    <LinearLayout android:id="@+id/camera_bottom_bar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingBottom="8dp">
+        <include layout="@layout/shooting_mode_strip" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="76dp" android:paddingHorizontal="28dp">
+            <ImageButton android:id="@+id/gallery" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="start|center_vertical" android:background="@drawable/camera_tile" android:clipToOutline="true" android:padding="10dp" android:src="@drawable/ic_gallery" android:scaleType="centerInside" android:contentDescription="@string/gallery" />
+            <ImageButton android:id="@+id/shutter" android:layout_width="66dp" android:layout_height="66dp" android:layout_gravity="center" android:background="@drawable/shutter" android:contentDescription="@string/capture" />
+            <dev.aicamera.app.CameraIconButton android:id="@+id/flip" style="@style/CameraIcon" android:layout_gravity="end|center_vertical" android:drawableStart="@drawable/ic_flip" android:contentDescription="@string/switch_camera" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

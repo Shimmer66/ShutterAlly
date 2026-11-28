@@ -1,0 +1,9 @@
+<resources>
+    <item type="id" name="assistant_undo" />
+    <item type="id" name="assistant_history" />
+    <string name="assistant_history">对话记录</string>
+    <string name="assistant_latest">收起记录</string>
+    <string name="assistant_draft_backlit">逆光人像，人物亮一点，背景不要过曝</string>
+    <string name="assistant_draft_natural">自然暖色，保留真实肤色和人物外观</string>
+    <string name="assistant_draft_fullbody">全身人像，构图自然，注意脚部与头顶留白</string>
+</resources>

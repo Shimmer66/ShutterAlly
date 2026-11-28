@@ -1,0 +1,21 @@
+# Local build caches and generated media
+.gradle/
+.kotlin/
+.tooling/
+work/
+**/build/
+.idea/
+*.iml
+.DS_Store
+local.properties
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+*.p12
+*.pfx
+*.apk
+*.aab
+*.hprof

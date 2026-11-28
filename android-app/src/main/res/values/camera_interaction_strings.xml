@@ -1,0 +1,10 @@
+<resources>
+    <string name="camera_chat">对话</string>
+    <string name="camera_chat_action">打开 AI 对话</string>
+    <string name="camera_undo_short">撤销</string>
+    <string name="camera_more_settings">更多设置</string>
+    <string name="camera_quick_settings">快捷设置</string>
+    <string name="camera_quick_enabled">开</string>
+    <string name="camera_quick_disabled">关</string>
+    <string name="camera_timer_seconds">%1$d 秒</string>
+</resources>

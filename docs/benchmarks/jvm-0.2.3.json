@@ -1,0 +1,690 @@
+{
+  "baselineVersion": "0.2.2",
+  "optimizedVersion": "0.2.3",
+  "aggregation": "Arithmetic mean of per-fork medians; even sample counts use upper median. Allocation/heap/RSS are per-fork arithmetic means.",
+  "comparison": [
+    {
+      "case": "export",
+      "outputMatches": true,
+      "samplesPerFork": 30,
+      "medianMs": {
+        "before": 143.968,
+        "after": 140.58333333333334,
+        "reductionPercent": 2.3509854041638745
+      },
+      "allocatedBytesPerOp": {
+        "before": 304314.3333333333,
+        "after": 304351.3333333333,
+        "reductionPercent": -0.01215848086901783
+      },
+      "sampledPeakHeapBytes": {
+        "before": 10158888,
+        "after": 10160144,
+        "reductionPercent": -0.012363557901218236
+      },
+      "processPeakRssBytes": {
+        "before": 77032106.66666667,
+        "after": 77370709.33333333,
+        "reductionPercent": -0.4395604395604158
+      },
+      "stateBytes": {
+        "before": 0,
+        "after": 0,
+        "reductionPercent": null
+      }
+    },
+    {
+      "case": "render",
+      "outputMatches": true,
+      "samplesPerFork": 5,
+      "medianMs": {
+        "before": 634.2816666666668,
+        "after": 605.1786666666667,
+        "reductionPercent": 4.588340090758846
+      },
+      "allocatedBytesPerOp": {
+        "before": 132863801.66666667,
+        "after": 109488562.33333333,
+        "reductionPercent": 17.593384383188106
+      },
+      "sampledPeakHeapBytes": {
+        "before": 136450429.33333334,
+        "after": 85056925.33333333,
+        "reductionPercent": 37.664596770488245
+      },
+      "processPeakRssBytes": {
+        "before": 210294101.33333334,
+        "after": 145653760,
+        "reductionPercent": 30.738066794785233
+      },
+      "stateBytes": {
+        "before": 0,
+        "after": 0,
+        "reductionPercent": null
+      }
+    },
+    {
+      "case": "render-rotate",
+      "outputMatches": true,
+      "samplesPerFork": 5,
+      "medianMs": {
+        "before": 777.2316666666667,
+        "after": 582.8203333333333,
+        "reductionPercent": 25.013305771123584
+      },
+      "allocatedBytesPerOp": {
+        "before": 169237042.33333334,
+        "after": 145914542.66666666,
+        "reductionPercent": 13.780966238307412
+      },
+      "sampledPeakHeapBytes": {
+        "before": 162740077.33333334,
+        "after": 113022496,
+        "reductionPercent": 30.55029968524533
+      },
+      "processPeakRssBytes": {
+        "before": 257720320,
+        "after": 195368277.33333334,
+        "reductionPercent": 24.19368510277601
+      },
+      "stateBytes": {
+        "before": 0,
+        "after": 0,
+        "reductionPercent": null
+      }
+    },
+    {
+      "case": "state-noop",
+      "outputMatches": true,
+      "samplesPerFork": 30,
+      "medianMs": {
+        "before": 6.193,
+        "after": 5.791666666666666,
+        "reductionPercent": 6.4804348996178485
+      },
+      "allocatedBytesPerOp": {
+        "before": 7992058,
+        "after": 5812161.666666667,
+        "reductionPercent": 27.275782199445164
+      },
+      "sampledPeakHeapBytes": {
+        "before": 47036744,
+        "after": 49355296,
+        "reductionPercent": -4.929235748120653
+      },
+      "processPeakRssBytes": {
+        "before": 121935189.33333333,
+        "after": 120706389.33333333,
+        "reductionPercent": 1.007748465982894
+      },
+      "stateBytes": {
+        "before": 443829,
+        "after": 443829,
+        "reductionPercent": 0.0
+      }
+    },
+    {
+      "case": "state-read",
+      "outputMatches": true,
+      "samplesPerFork": 30,
+      "medianMs": {
+        "before": 5.9656666666666665,
+        "after": 4.692666666666667,
+        "reductionPercent": 21.338771861205785
+      },
+      "allocatedBytesPerOp": {
+        "before": 7386248.333333333,
+        "after": 5221518,
+        "reductionPercent": 29.307575857748258
+      },
+      "sampledPeakHeapBytes": {
+        "before": 47865648,
+        "after": 49561946.666666664,
+        "reductionPercent": -3.5438748612923066
+      },
+      "processPeakRssBytes": {
+        "before": 122235562.66666667,
+        "after": 120788309.33333333,
+        "reductionPercent": 1.1839871325172058
+      },
+      "stateBytes": {
+        "before": 443829,
+        "after": 443829,
+        "reductionPercent": 0.0
+      }
+    },
+    {
+      "case": "verify",
+      "outputMatches": true,
+      "samplesPerFork": 30,
+      "medianMs": {
+        "before": 30.293666666666667,
+        "after": 30.525,
+        "reductionPercent": -0.763635963512721
+      },
+      "allocatedBytesPerOp": {
+        "before": 68704,
+        "after": 68688,
+        "reductionPercent": 0.023288309268743035
+      },
+      "sampledPeakHeapBytes": {
+        "before": 2626514.6666666665,
+        "after": 2627802.6666666665,
+        "reductionPercent": -0.04903837074836659
+      },
+      "processPeakRssBytes": {
+        "before": 66939562.666666664,
+        "after": 66830336,
+        "reductionPercent": 0.16317206494247394
+      },
+      "stateBytes": {
+        "before": 0,
+        "after": 0,
+        "reductionPercent": null
+      }
+    }
+  ],
+  "before": {
+    "label": "deep-before",
+    "platform": "macOS-26.3.1-arm64-arm-64bit",
+    "java": "openjdk version \"18.0.2\" 2022-07-19",
+    "fixtureSha256": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+    "fixtures": "seeded noise, 4000x3000 JPEG, orientation 1/6",
+    "forks": 3,
+    "results": [
+      {
+        "case": "render",
+        "samples": 5,
+        "medianMs": 603.815,
+        "p95Ms": 610.221,
+        "allocatedBytesPerOp": 132863825,
+        "sampledPeakHeapBytes": 133981832,
+        "stateBytes": 0,
+        "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24",
+        "fork": 0,
+        "processPeakRssBytes": 207110144
+      },
+      {
+        "case": "render",
+        "samples": 5,
+        "medianMs": 628.532,
+        "p95Ms": 638.701,
+        "allocatedBytesPerOp": 132863790,
+        "sampledPeakHeapBytes": 133979008,
+        "stateBytes": 0,
+        "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24",
+        "fork": 1,
+        "processPeakRssBytes": 204472320
+      },
+      {
+        "case": "render",
+        "samples": 5,
+        "medianMs": 670.498,
+        "p95Ms": 732.76,
+        "allocatedBytesPerOp": 132863790,
+        "sampledPeakHeapBytes": 141390448,
+        "stateBytes": 0,
+        "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24",
+        "fork": 2,
+        "processPeakRssBytes": 219299840
+      },
+      {
+        "case": "render-rotate",
+        "samples": 5,
+        "medianMs": 833.214,
+        "p95Ms": 879.563,
+        "allocatedBytesPerOp": 169237019,
+        "sampledPeakHeapBytes": 156281192,
+        "stateBytes": 0,
+        "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867",
+        "fork": 0,
+        "processPeakRssBytes": 219774976
+      },
+      {
+        "case": "render-rotate",
+        "samples": 5,
+        "medianMs": 762.494,
+        "p95Ms": 784.237,
+        "allocatedBytesPerOp": 169237054,
+        "sampledPeakHeapBytes": 161251952,
+        "stateBytes": 0,
+        "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867",
+        "fork": 1,
+        "processPeakRssBytes": 270827520
+      },
+      {
+        "case": "render-rotate",
+        "samples": 5,
+        "medianMs": 735.987,
+        "p95Ms": 746.896,
+        "allocatedBytesPerOp": 169237054,
+        "sampledPeakHeapBytes": 170687088,
+        "stateBytes": 0,
+        "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867",
+        "fork": 2,
+        "processPeakRssBytes": 282558464
+      },
+      {
+        "case": "verify",
+        "samples": 30,
+        "medianMs": 30.315,
+        "p95Ms": 30.545,
+        "allocatedBytesPerOp": 68704,
+        "sampledPeakHeapBytes": 2626632,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 0,
+        "processPeakRssBytes": 66961408
+      },
+      {
+        "case": "verify",
+        "samples": 30,
+        "medianMs": 29.986,
+        "p95Ms": 30.719,
+        "allocatedBytesPerOp": 68704,
+        "sampledPeakHeapBytes": 2626456,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 1,
+        "processPeakRssBytes": 67813376
+      },
+      {
+        "case": "verify",
+        "samples": 30,
+        "medianMs": 30.58,
+        "p95Ms": 41.792,
+        "allocatedBytesPerOp": 68704,
+        "sampledPeakHeapBytes": 2626456,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 2,
+        "processPeakRssBytes": 66043904
+      },
+      {
+        "case": "export",
+        "samples": 30,
+        "medianMs": 136.16,
+        "p95Ms": 155.93,
+        "allocatedBytesPerOp": 304318,
+        "sampledPeakHeapBytes": 10158888,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 0,
+        "processPeakRssBytes": 77234176
+      },
+      {
+        "case": "export",
+        "samples": 30,
+        "medianMs": 146.149,
+        "p95Ms": 192.865,
+        "allocatedBytesPerOp": 304330,
+        "sampledPeakHeapBytes": 10158888,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 1,
+        "processPeakRssBytes": 76742656
+      },
+      {
+        "case": "export",
+        "samples": 30,
+        "medianMs": 149.595,
+        "p95Ms": 205.108,
+        "allocatedBytesPerOp": 304295,
+        "sampledPeakHeapBytes": 10158888,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 2,
+        "processPeakRssBytes": 77119488
+      },
+      {
+        "case": "state-read",
+        "samples": 30,
+        "medianMs": 5.339,
+        "p95Ms": 6.545,
+        "allocatedBytesPerOp": 7351443,
+        "sampledPeakHeapBytes": 47847760,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 0,
+        "processPeakRssBytes": 122273792
+      },
+      {
+        "case": "state-read",
+        "samples": 30,
+        "medianMs": 6.866,
+        "p95Ms": 12.736,
+        "allocatedBytesPerOp": 7350018,
+        "sampledPeakHeapBytes": 47847760,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 1,
+        "processPeakRssBytes": 122404864
+      },
+      {
+        "case": "state-read",
+        "samples": 30,
+        "medianMs": 5.692,
+        "p95Ms": 8.178,
+        "allocatedBytesPerOp": 7457284,
+        "sampledPeakHeapBytes": 47901424,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 2,
+        "processPeakRssBytes": 122028032
+      },
+      {
+        "case": "state-noop",
+        "samples": 30,
+        "medianMs": 6.111,
+        "p95Ms": 7.274,
+        "allocatedBytesPerOp": 8041567,
+        "sampledPeakHeapBytes": 47165360,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 0,
+        "processPeakRssBytes": 121683968
+      },
+      {
+        "case": "state-noop",
+        "samples": 30,
+        "medianMs": 6.436,
+        "p95Ms": 8.07,
+        "allocatedBytesPerOp": 8018901,
+        "sampledPeakHeapBytes": 47823184,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 1,
+        "processPeakRssBytes": 118767616
+      },
+      {
+        "case": "state-noop",
+        "samples": 30,
+        "medianMs": 6.032,
+        "p95Ms": 7.584,
+        "allocatedBytesPerOp": 7915706,
+        "sampledPeakHeapBytes": 46121688,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 2,
+        "processPeakRssBytes": 125353984
+      }
+    ],
+    "scope": "desktop JVM only; allocations exclude native memory; sampled heap uses 2ms polling; RSS includes warmup",
+    "libraries": {
+      "annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+      "core-0.2.2.jar": "d8ef6a60653f73f5ceaba9c1672a2663b8b39734ed202925ea9943d756888166",
+      "demo-0.2.2.jar": "0163111e0d35702dc131e658d244ff50bd58813d4a970e001f5b7cd29201ecb2",
+      "jvm-adapters-0.2.2.jar": "d78cc5d9818534a83c8e7834541b85cfccfe97a8b978e629dadee4293d789bd7",
+      "kotlin-stdlib-2.2.21.jar": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd",
+      "kotlinx-serialization-core-jvm-1.9.0.jar": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c",
+      "kotlinx-serialization-json-jvm-1.9.0.jar": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8"
+    }
+  },
+  "after": {
+    "label": "deep-final",
+    "platform": "macOS-26.3.1-arm64-arm-64bit",
+    "java": "openjdk version \"18.0.2\" 2022-07-19",
+    "fixtureSha256": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+    "fixtures": "seeded noise, 4000x3000 JPEG, orientation 1/6",
+    "forks": 3,
+    "results": [
+      {
+        "case": "render",
+        "samples": 5,
+        "medianMs": 645.09,
+        "p95Ms": 692.143,
+        "allocatedBytesPerOp": 109488504,
+        "sampledPeakHeapBytes": 84713320,
+        "stateBytes": 0,
+        "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24",
+        "fork": 0,
+        "processPeakRssBytes": 144654336
+      },
+      {
+        "case": "render",
+        "samples": 5,
+        "medianMs": 592.673,
+        "p95Ms": 626.569,
+        "allocatedBytesPerOp": 109488574,
+        "sampledPeakHeapBytes": 84709968,
+        "stateBytes": 0,
+        "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24",
+        "fork": 1,
+        "processPeakRssBytes": 138756096
+      },
+      {
+        "case": "render",
+        "samples": 5,
+        "medianMs": 577.773,
+        "p95Ms": 582.262,
+        "allocatedBytesPerOp": 109488609,
+        "sampledPeakHeapBytes": 85747488,
+        "stateBytes": 0,
+        "result": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24",
+        "fork": 2,
+        "processPeakRssBytes": 153550848
+      },
+      {
+        "case": "render-rotate",
+        "samples": 5,
+        "medianMs": 603.135,
+        "p95Ms": 770.7,
+        "allocatedBytesPerOp": 145914601,
+        "sampledPeakHeapBytes": 113021672,
+        "stateBytes": 0,
+        "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867",
+        "fork": 0,
+        "processPeakRssBytes": 194805760
+      },
+      {
+        "case": "render-rotate",
+        "samples": 5,
+        "medianMs": 574.45,
+        "p95Ms": 589.4,
+        "allocatedBytesPerOp": 145914531,
+        "sampledPeakHeapBytes": 113022440,
+        "stateBytes": 0,
+        "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867",
+        "fork": 1,
+        "processPeakRssBytes": 196165632
+      },
+      {
+        "case": "render-rotate",
+        "samples": 5,
+        "medianMs": 570.876,
+        "p95Ms": 595.401,
+        "allocatedBytesPerOp": 145914496,
+        "sampledPeakHeapBytes": 113023376,
+        "stateBytes": 0,
+        "result": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867",
+        "fork": 2,
+        "processPeakRssBytes": 195133440
+      },
+      {
+        "case": "verify",
+        "samples": 30,
+        "medianMs": 30.414,
+        "p95Ms": 31.158,
+        "allocatedBytesPerOp": 68688,
+        "sampledPeakHeapBytes": 2627744,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 0,
+        "processPeakRssBytes": 66846720
+      },
+      {
+        "case": "verify",
+        "samples": 30,
+        "medianMs": 30.476,
+        "p95Ms": 32.434,
+        "allocatedBytesPerOp": 68688,
+        "sampledPeakHeapBytes": 2627744,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 1,
+        "processPeakRssBytes": 66797568
+      },
+      {
+        "case": "verify",
+        "samples": 30,
+        "medianMs": 30.685,
+        "p95Ms": 32.548,
+        "allocatedBytesPerOp": 68688,
+        "sampledPeakHeapBytes": 2627920,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 2,
+        "processPeakRssBytes": 66846720
+      },
+      {
+        "case": "export",
+        "samples": 30,
+        "medianMs": 142.257,
+        "p95Ms": 256.478,
+        "allocatedBytesPerOp": 304361,
+        "sampledPeakHeapBytes": 10160144,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 0,
+        "processPeakRssBytes": 76300288
+      },
+      {
+        "case": "export",
+        "samples": 30,
+        "medianMs": 139.898,
+        "p95Ms": 149.539,
+        "allocatedBytesPerOp": 304373,
+        "sampledPeakHeapBytes": 10160144,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 1,
+        "processPeakRssBytes": 76988416
+      },
+      {
+        "case": "export",
+        "samples": 30,
+        "medianMs": 139.595,
+        "p95Ms": 145.229,
+        "allocatedBytesPerOp": 304320,
+        "sampledPeakHeapBytes": 10160144,
+        "stateBytes": 0,
+        "result": "f55d193fa0eaf76f183d6559cf2a2c4eb328edef57b5b7524c9248ca3823419c",
+        "fork": 2,
+        "processPeakRssBytes": 78823424
+      },
+      {
+        "case": "state-read",
+        "samples": 30,
+        "medianMs": 4.814,
+        "p95Ms": 7.465,
+        "allocatedBytesPerOp": 5220988,
+        "sampledPeakHeapBytes": 49867960,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 0,
+        "processPeakRssBytes": 122912768
+      },
+      {
+        "case": "state-read",
+        "samples": 30,
+        "medianMs": 4.477,
+        "p95Ms": 5.321,
+        "allocatedBytesPerOp": 5221783,
+        "sampledPeakHeapBytes": 49410424,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 1,
+        "processPeakRssBytes": 119848960
+      },
+      {
+        "case": "state-read",
+        "samples": 30,
+        "medianMs": 4.787,
+        "p95Ms": 7.1,
+        "allocatedBytesPerOp": 5221783,
+        "sampledPeakHeapBytes": 49407456,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 2,
+        "processPeakRssBytes": 119603200
+      },
+      {
+        "case": "state-noop",
+        "samples": 30,
+        "medianMs": 6.318,
+        "p95Ms": 10.521,
+        "allocatedBytesPerOp": 5811739,
+        "sampledPeakHeapBytes": 49072104,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 0,
+        "processPeakRssBytes": 118505472
+      },
+      {
+        "case": "state-noop",
+        "samples": 30,
+        "medianMs": 5.728,
+        "p95Ms": 9.902,
+        "allocatedBytesPerOp": 5812357,
+        "sampledPeakHeapBytes": 49921424,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 1,
+        "processPeakRssBytes": 122929152
+      },
+      {
+        "case": "state-noop",
+        "samples": 30,
+        "medianMs": 5.329,
+        "p95Ms": 6.347,
+        "allocatedBytesPerOp": 5812389,
+        "sampledPeakHeapBytes": 49072360,
+        "stateBytes": 443829,
+        "result": "1000",
+        "fork": 2,
+        "processPeakRssBytes": 120684544
+      }
+    ],
+    "scope": "desktop JVM only; allocations exclude native memory; sampled heap uses 2ms polling; RSS includes warmup",
+    "libraries": {
+      "annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+      "core-0.2.3.jar": "095dd32d3cb603df4526fc064aa555846090fb11a04f26e14a27cd91ac7e056a",
+      "demo-0.2.3.jar": "eb98a60e970d9f87393357f2f1185ef33dc62eebe4976645681b06ac1fb721ad",
+      "jvm-adapters-0.2.3.jar": "c7d8254076fb8685f9cee552733c4f392266294a755ab51fcb6d48380132ac55",
+      "kotlin-stdlib-2.2.21.jar": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd",
+      "kotlinx-serialization-core-jvm-1.9.0.jar": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c",
+      "kotlinx-serialization-json-jvm-1.9.0.jar": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8"
+    }
+  },
+  "allRenderOutputsVerification": {
+    "allMatch": true,
+    "includesWarmups": true,
+    "totalFiles": 84,
+    "groups": [
+      {
+        "version": "baseline",
+        "case": "render",
+        "filesVerified": 21,
+        "expectedSha256": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24"
+      },
+      {
+        "version": "baseline",
+        "case": "render-rotate",
+        "filesVerified": 21,
+        "expectedSha256": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867"
+      },
+      {
+        "version": "optimized",
+        "case": "render",
+        "filesVerified": 21,
+        "expectedSha256": "51e9c38977d2b4f9de3523e495c127d006f1013c92e0e1dfa654504a65255e24"
+      },
+      {
+        "version": "optimized",
+        "case": "render-rotate",
+        "filesVerified": 21,
+        "expectedSha256": "7e37c56a030bdcc7edf062e449c237bfadfc1529ee6f5a16645daa9372614867"
+      }
+    ]
+  }
+}

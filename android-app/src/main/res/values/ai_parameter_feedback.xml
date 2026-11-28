@@ -1,0 +1,12 @@
+<resources>
+    <string name="parameter_locked">%1$s已锁定</string>
+    <string name="parameter_zoom_range">当前镜头支持 %1$s× 至 %2$s×</string>
+    <string name="parameter_ev_range">当前曝光范围 %1$s 至 %2$s EV</string>
+    <string name="parameter_no_ev">当前模式无法调节曝光补偿</string>
+    <string name="parameter_busy">相机正在调整，请稍后重试</string>
+    <string name="parameter_unavailable">参数不可用</string>
+    <string name="parameter_suggestion">建议 %1$s</string>
+    <string name="parameter_unchanged">参数未调整</string>
+    <string name="parameter_ev_detent">最近可用档位为 %1$s EV，每档 %2$s EV</string>
+    <string name="parameter_fields_unchanged">%1$s未调整</string>
+</resources>

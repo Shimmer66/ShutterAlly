@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>摆姿指导 · 回放</title>
+  <link rel="stylesheet" href="coach-preview.css">
+  <script src="coach-preview.js" defer></script>
+</head>
+<body>
+<main>
+  <header><h1>摆姿指导</h1><span class="badge">回放</span></header>
+  <div class="grid">
+    <section class="card">
+      <h2 id="pose"></h2>
+      <div class="art"><img id="art" alt="动作示意"></div>
+    </section>
+    <section class="card">
+      <span class="role" id="actor"></span>
+      <p class="cue" id="cue" aria-live="polite"></p>
+      <div class="row">
+        <button class="primary" id="play">播放</button>
+        <button id="previous">上一条</button>
+        <button id="next">下一条</button>
+      </div>
+      <input id="timeline" type="range" min="0" value="0" aria-label="回放进度">
+      <div class="meta"><span class="counter" id="time"></span></div>
+      <div class="progress"><span id="progress"></span><span id="expression"></span></div>
+    </section>
+  </div>
+</main>
+<script id="coaching-data" type="application/json">__COACHING_DATA__</script>
+</body>
+</html>

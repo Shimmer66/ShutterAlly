@@ -1,0 +1,13 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="48dp"
+    android:paddingHorizontal="6dp">
+    <dev.aicamera.app.CameraIconButton android:id="@+id/flash" style="@style/CameraIcon"
+        android:layout_gravity="start|center_vertical" android:drawableStart="@drawable/ic_flash_off"
+        android:contentDescription="@string/flash_off" />
+    <dev.aicamera.app.CameraIconButton android:id="@+id/api_settings" style="@style/CameraIcon"
+        android:layout_gravity="center" android:drawableStart="@drawable/ic_camera_chevron"
+        android:background="@drawable/camera_disclosure" android:contentDescription="@string/settings" />
+    <dev.aicamera.app.CameraIconButton android:id="@+id/ai_toggle" style="@style/CameraIcon"
+        android:layout_gravity="end|center_vertical" android:drawableStart="@drawable/ic_ai"
+        android:contentDescription="@string/ai_analyze_frame" />
+</FrameLayout>

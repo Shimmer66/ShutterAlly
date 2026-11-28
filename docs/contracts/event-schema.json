@@ -1,0 +1,400 @@
+{
+  "contract_version": "v0.3",
+  "eventVersion": 1,
+  "status": "documentation contract; no runtime producer exists",
+  "time_base": "application monotonic nanoseconds; sensor mapping validity recorded separately",
+  "base_required_fields": [
+    "eventVersion",
+    "eventName",
+    "monotonicNs"
+  ],
+  "forbidden_legacy_event_names": [
+    "export_completed",
+    "original_durable"
+  ],
+  "optional_common_fields": [
+    "taskId",
+    "attemptId",
+    "cameraSessionId",
+    "captureId",
+    "assetId",
+    "groupId",
+    "exportId",
+    "armGeneration",
+    "configurationId",
+    "resultCode"
+  ],
+  "conditional_rules": [
+    {
+      "when": {
+        "eventName": "capture_submitted",
+        "mode": "AUTO"
+      },
+      "require": [
+        "armGeneration",
+        "eligibilityExpiresAtNs",
+        "cameraSessionId",
+        "referenceRevision",
+        "transformRevision"
+      ],
+      "rule": "validatedAtNs <= submittedAtNs < eligibilityExpiresAtNs and submittedAtNs precedes any accepted invalidation"
+    },
+    {
+      "when": {
+        "eventName": "capture_exposed"
+      },
+      "rule": "measurementGrade == DIRECT; exposedAtNs may be later than token expiry for a legal submitted request"
+    },
+    {
+      "when": {
+        "eventName": "export_committed"
+      },
+      "rule": "uriPublishedVerified == true"
+    },
+    {
+      "when": {
+        "eventName": "group_started"
+      },
+      "rule": "1 <= requestedCount <= 3"
+    }
+  ],
+  "privacy": "No image, file path, raw URI, keypoints, location or stable user ID. Research event chain requires separate consent; default diagnostics exclude project correlations.",
+  "events": {
+    "task_started": {
+      "required_fields": [
+        "taskId"
+      ],
+      "meaning": "完整任务开始；研究时包含参考设置前阶段"
+    },
+    "task_ended": {
+      "required_fields": [
+        "taskId",
+        "outcome"
+      ],
+      "meaning": "任务 success／failure／exit／timeout；失败不剔除"
+    },
+    "attempt_started": {
+      "required_fields": [
+        "taskId",
+        "attemptId"
+      ],
+      "meaning": "一次单张或整组尝试开始；arm 等待也可成为一次尝试"
+    },
+    "attempt_ended": {
+      "required_fields": [
+        "taskId",
+        "attemptId",
+        "outcome"
+      ],
+      "meaning": "尝试终态"
+    },
+    "reference_started": {
+      "required_fields": [
+        "taskId"
+      ],
+      "meaning": "参考设置开始"
+    },
+    "reference_confirmed": {
+      "required_fields": [
+        "taskId",
+        "referenceRevision"
+      ],
+      "meaning": "目标确认"
+    },
+    "handoff_started": {
+      "required_fields": [
+        "taskId"
+      ],
+      "meaning": "研究记录的交接开始"
+    },
+    "handoff_ended": {
+      "required_fields": [
+        "taskId"
+      ],
+      "meaning": "研究记录的交接结束"
+    },
+    "arm_started": {
+      "required_fields": [
+        "taskId",
+        "attemptId",
+        "armGeneration"
+      ],
+      "meaning": "自动等待开始"
+    },
+    "arm_ended": {
+      "required_fields": [
+        "taskId",
+        "attemptId",
+        "armGeneration",
+        "reason"
+      ],
+      "meaning": "等待／自动会话结束；计算 arm 时长"
+    },
+    "capture_accepted": {
+      "required_fields": [
+        "taskId",
+        "attemptId",
+        "requestId",
+        "captureId",
+        "assetId",
+        "mode",
+        "captureMode"
+      ],
+      "meaning": "接受拍摄意图，未必已提交相机"
+    },
+    "capture_submitted": {
+      "required_fields": [
+        "taskId",
+        "attemptId",
+        "requestId",
+        "captureId",
+        "assetId",
+        "mode",
+        "validatedAtNs",
+        "submittedAtNs",
+        "decisionReason",
+        "captureMode"
+      ],
+      "meaning": "通过 SubmitFence 后实际调用相机；授权判定边界"
+    },
+    "capture_invalidated": {
+      "required_fields": [
+        "requestId",
+        "captureId",
+        "invalidatedAtNs",
+        "reason"
+      ],
+      "meaning": "取消／修订等失效，不追溯否定既有合法提交"
+    },
+    "capture_exposed": {
+      "required_fields": [
+        "captureId",
+        "assetId",
+        "exposedAtNs",
+        "measurementGrade"
+      ],
+      "meaning": "可靠关联的实际曝光；grade 必须 DIRECT"
+    },
+    "capture_exposure_unknown": {
+      "required_fields": [
+        "captureId",
+        "assetId",
+        "reason"
+      ],
+      "meaning": "曝光时间／关联无法确认，不填 0"
+    },
+    "original_bytes_durable": {
+      "required_fields": [
+        "taskId",
+        "attemptId",
+        "captureId",
+        "assetId"
+      ],
+      "meaning": "字节文件已持久；不代表完整解码"
+    },
+    "image_decode_verified": {
+      "required_fields": [
+        "assetId",
+        "decoderVersion"
+      ],
+      "meaning": "完整像素验证通过"
+    },
+    "image_decode_failed": {
+      "required_fields": [
+        "assetId",
+        "reason"
+      ],
+      "meaning": "完整解码失败，保留字节并禁用正常成片"
+    },
+    "capture_failed": {
+      "required_fields": [
+        "taskId",
+        "attemptId",
+        "requestId",
+        "captureId",
+        "reason"
+      ],
+      "meaning": "拍摄失败或结果未知；另记 stage"
+    },
+    "quality_completed": {
+      "required_fields": [
+        "assetId",
+        "qualityVersion",
+        "usabilityState"
+      ],
+      "meaning": "实际原片质量观测，不代替人工真值"
+    },
+    "quality_unknown": {
+      "required_fields": [
+        "assetId",
+        "qualityVersion",
+        "reason"
+      ],
+      "meaning": "质量不可判定"
+    },
+    "group_started": {
+      "required_fields": [
+        "taskId",
+        "attemptId",
+        "groupId",
+        "requestedCount"
+      ],
+      "meaning": "一组接受并预留额度"
+    },
+    "group_sealed": {
+      "required_fields": [
+        "taskId",
+        "groupId",
+        "stopReason",
+        "submittedCount",
+        "bytesDurableCount",
+        "failedCount",
+        "unknownCount"
+      ],
+      "meaning": "停止采集的封口；不等于已经保存相册"
+    },
+    "group_review_ready": {
+      "required_fields": [
+        "taskId",
+        "groupId",
+        "rankVersion",
+        "recommendedAssetIds"
+      ],
+      "meaning": "质量及小预览可用，可明确无推荐"
+    },
+    "render_started": {
+      "required_fields": [
+        "assetId",
+        "recipeRevision",
+        "renderJobId"
+      ],
+      "meaning": "渲染开始"
+    },
+    "render_completed": {
+      "required_fields": [
+        "assetId",
+        "recipeRevision",
+        "renderJobId"
+      ],
+      "meaning": "渲染完成，未必已发布"
+    },
+    "render_failed": {
+      "required_fields": [
+        "assetId",
+        "recipeRevision",
+        "renderJobId",
+        "reason"
+      ],
+      "meaning": "渲染失败或超时"
+    },
+    "selection_confirmed": {
+      "required_fields": [
+        "taskId",
+        "groupId",
+        "selectedAssetIds",
+        "operationId"
+      ],
+      "meaning": "用户确认组选择"
+    },
+    "export_intent_accepted": {
+      "required_fields": [
+        "taskId",
+        "assetId",
+        "recipeRevision",
+        "exportId",
+        "operationId",
+        "destinationKey",
+        "copyGeneration"
+      ],
+      "meaning": "查找／创建逻辑导出意图，重复操作可复用同 exportId"
+    },
+    "export_publishing": {
+      "required_fields": [
+        "exportId",
+        "publishDecisionId"
+      ],
+      "meaning": "最终发布决定已持久，进入同项目发布屏障"
+    },
+    "export_committed": {
+      "required_fields": [
+        "taskId",
+        "assetId",
+        "recipeRevision",
+        "exportId",
+        "destinationKey",
+        "copyGeneration",
+        "uriPublishedVerified"
+      ],
+      "meaning": "相册项已发布并确认可读；非仅写完字节"
+    },
+    "export_failed": {
+      "required_fields": [
+        "exportId",
+        "reason"
+      ],
+      "meaning": "发布失败或待确认"
+    },
+    "export_external_missing": {
+      "required_fields": [
+        "exportId",
+        "reason"
+      ],
+      "meaning": "已提交项被外部删除，禁止静默重建"
+    },
+    "delete_requested": {
+      "required_fields": [
+        "projectId",
+        "deleteOperationId"
+      ],
+      "meaning": "删除意图持久，UI 显示删除中"
+    },
+    "delete_decided": {
+      "required_fields": [
+        "projectId",
+        "deleteOperationId",
+        "deleteDecisionId"
+      ],
+      "meaning": "删除取得决定权，禁止新发布，私有清理未必结束"
+    },
+    "delete_pending_reconcile": {
+      "required_fields": [
+        "projectId",
+        "deleteOperationId",
+        "reason"
+      ],
+      "meaning": "在途发布结果未知，不能确认删除成功"
+    },
+    "delete_committed": {
+      "required_fields": [
+        "projectId",
+        "deleteOperationId"
+      ],
+      "meaning": "发布未决已解决且私有 lease／清理完成，才显示删除完成"
+    },
+    "performance_tier_changed": {
+      "required_fields": [
+        "configurationId",
+        "fromTier",
+        "toTier",
+        "reason"
+      ],
+      "meaning": "实际配置降级或恢复"
+    }
+  },
+  "enums": {
+    "mode": [
+      "MANUAL",
+      "AUTO"
+    ],
+    "captureMode": [
+      "SINGLE",
+      "GROUP"
+    ],
+    "measurementGrade": [
+      "DIRECT",
+      "ESTIMATED",
+      "UNAVAILABLE"
+    ]
+  },
+  "implementation_status": "No deployed event producer exists; eventVersion 1 is the first proposed implementation contract, not a migration of production events."
+}

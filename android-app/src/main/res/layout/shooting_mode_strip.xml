@@ -1,0 +1,12 @@
+<dev.aicamera.app.ShootingModeStrip xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@id/mode_bar"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:layoutDirection="ltr">
+
+    <Button android:id="@+id/controls" style="@style/CameraModeLabel" android:text="@string/mode_pro" />
+    <Button android:id="@id/mode_photo" style="@style/CameraModeLabel" android:text="@string/mode_photo" />
+    <Button android:id="@+id/mode_portrait" style="@style/CameraModeLabel" android:text="@string/mode_portrait" />
+    <Button android:id="@+id/mode_night" style="@style/CameraModeLabel" android:text="@string/mode_night" />
+    <Button android:id="@id/mode_more" style="@style/CameraModeLabel" android:text="@string/mode_more" />
+</dev.aicamera.app.ShootingModeStrip>

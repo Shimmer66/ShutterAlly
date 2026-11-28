@@ -1,0 +1,822 @@
+{
+  "baseline": {
+    "label": "baseline-0.2.2",
+    "scope": "JFR samples include startup and warmup; weights are estimates, not exact allocation totals. Do not use profiled timings as benchmark results.",
+    "reports": [
+      {
+        "case": "render",
+        "cpuTopFrames": [
+          [
+            "java.lang.invoke.VarHandleByteArrayAsInts$ArrayHandle.index",
+            44
+          ],
+          [
+            "dev.aicamera.jvm.PixelTransform$WarmLookup.applyBgr",
+            21
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.getByteData",
+            13
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.putByteData",
+            6
+          ],
+          [
+            "sun.security.provider.SHA2.implCompress0",
+            3
+          ],
+          [
+            "jdk.jfr.internal.PlatformEventType.isEveryChunk",
+            1
+          ]
+        ],
+        "weightedAllocationSamples": [
+          [
+            "sun.awt.image.ByteInterleavedRaster.getByteData -> [B",
+            403386736
+          ],
+          [
+            "java.awt.image.DataBufferByte.<init> -> [B",
+            253443408
+          ],
+          [
+            "java.util.Arrays.copyOf -> [B",
+            121651048
+          ],
+          [
+            "java.awt.image.PixelInterleavedSampleModel.createSubsetSampleModel -> [I",
+            107351240
+          ],
+          [
+            "dev.aicamera.jvm.JvmImageProcessor.render -> [B",
+            48042936
+          ],
+          [
+            "jdk.internal.loader.URLClassPath$FileLoader.getResource -> java/net/URL",
+            18891552
+          ],
+          [
+            "java.nio.file.Files.read -> [B",
+            7214400
+          ],
+          [
+            "java.lang.StringLatin1.newString -> java/lang/String",
+            482384
+          ],
+          [
+            "jdk.internal.org.objectweb.asm.ByteVector.enlarge -> [B",
+            480672
+          ],
+          [
+            "jdk.internal.org.objectweb.asm.MethodWriter.endCurrentBasicBlockWithNoSuccessor -> jdk/internal/org/objectweb/asm/Label",
+            312768
+          ],
+          [
+            "java.util.zip.ZipFile$ZipFileInflaterInputStream.<init> -> java/util/zip/ZipFile$InflaterCleanupAction",
+            87656
+          ],
+          [
+            "sun.management.MemoryImpl.getMemoryUsage0 -> java/lang/management/MemoryUsage",
+            72248
+          ],
+          [
+            "PerformanceProbe.main -> java/lang/String",
+            12616
+          ],
+          [
+            "java.util.concurrent.CopyOnWriteArrayList.iterator -> java/util/concurrent/CopyOnWriteArrayList$COWIterator",
+            5448
+          ],
+          [
+            "unknown -> java/lang/String",
+            2808
+          ],
+          [
+            "unknown -> [B",
+            944
+          ],
+          [
+            "jdk.internal.org.objectweb.asm.ByteVector.<init> -> [B",
+            384
+          ]
+        ],
+        "gcEvents": 59
+      },
+      {
+        "case": "render-rotate",
+        "cpuTopFrames": [
+          [
+            "java.lang.invoke.VarHandleByteArrayAsInts$ArrayHandle.index",
+            38
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.getDataElements",
+            33
+          ],
+          [
+            "java.awt.image.ComponentColorModel.extractComponent",
+            28
+          ],
+          [
+            "dev.aicamera.jvm.PixelTransform.apply",
+            27
+          ],
+          [
+            "java.awt.image.ComponentColorModel.getRGBComponent",
+            12
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.putByteData",
+            6
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.getByteData",
+            5
+          ],
+          [
+            "sun.security.provider.SHA2.implCompress0",
+            1
+          ],
+          [
+            "java.util.zip.ZipFile.getMetaInfVersions",
+            1
+          ],
+          [
+            "java.awt.image.Raster.createWritableRaster",
+            1
+          ]
+        ],
+        "weightedAllocationSamples": [
+          [
+            "sun.awt.image.ByteInterleavedRaster.getByteData -> [B",
+            491788968
+          ],
+          [
+            "java.awt.image.DataBufferByte.<init> -> [B",
+            282148232
+          ],
+          [
+            "dev.aicamera.jvm.PixelTransform.apply -> [B",
+            190031048
+          ],
+          [
+            "java.util.Arrays.copyOf -> [B",
+            104793600
+          ],
+          [
+            "java.awt.image.PixelInterleavedSampleModel.createSubsetSampleModel -> [I",
+            76036240
+          ],
+          [
+            "dev.aicamera.jvm.JvmImageProcessor.render -> [B",
+            39264640
+          ],
+          [
+            "jdk.internal.loader.URLClassPath$FileLoader.getResource -> java/lang/Class",
+            18889976
+          ],
+          [
+            "java.nio.file.Files.read -> [B",
+            7214432
+          ],
+          [
+            "java.awt.image.ComponentSampleModel.<init> -> [I",
+            1221680
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.createWritableChild -> java/awt/Point",
+            1026904
+          ],
+          [
+            "jdk.internal.org.objectweb.asm.ByteVector.enlarge -> [B",
+            984912
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.createWritableChild -> sun/awt/image/ByteInterleavedRaster",
+            798480
+          ],
+          [
+            "java.util.zip.InflaterInputStream.<init> -> [B",
+            675256
+          ],
+          [
+            "java.util.Arrays.copyOfRange -> [B",
+            481344
+          ],
+          [
+            "java.lang.invoke.MethodHandles$Lookup$ClassFile.newInstanceNoCheck -> java/lang/invoke/MethodHandles$Lookup$ClassFile",
+            313520
+          ],
+          [
+            "java.lang.Object.clone -> [I",
+            301568
+          ],
+          [
+            "sun.management.MemoryImpl.getMemoryUsage0 -> java/lang/management/MemoryUsage",
+            80168
+          ],
+          [
+            "jdk.internal.org.objectweb.asm.ClassReader.<init> -> [Ljava/lang/String;",
+            8112
+          ],
+          [
+            "java.util.concurrent.CopyOnWriteArrayList.iterator -> java/util/concurrent/CopyOnWriteArrayList$COWIterator",
+            6176
+          ],
+          [
+            "unknown -> java/lang/String",
+            2112
+          ]
+        ],
+        "gcEvents": 92
+      },
+      {
+        "case": "state-read",
+        "cpuTopFrames": [
+          [
+            "java.lang.invoke.VarHandleByteArrayAsInts$ArrayHandle.index",
+            3
+          ],
+          [
+            "java.lang.StringCoding.hasNegatives",
+            2
+          ],
+          [
+            "kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeStringKey",
+            2
+          ],
+          [
+            "java.util.ImmutableCollections$Set12$1.next",
+            1
+          ],
+          [
+            "jdk.internal.misc.Unsafe.getIntUnaligned",
+            1
+          ],
+          [
+            "java.lang.String.checkIndex",
+            1
+          ],
+          [
+            "java.util.HashMap.putVal",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.WriteModeKt.switchMode",
+            1
+          ],
+          [
+            "kotlin.text.StringsKt__StringsKt.indexOf",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeElementIndex",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.AbstractJsonLexer.peekNextToken",
+            1
+          ],
+          [
+            "jdk.internal.util.Preconditions.checkFromToIndex",
+            1
+          ],
+          [
+            "java.util.regex.Pattern$Curly.match",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.JsonNamesMapKt.decodeCaseInsensitive",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.AbstractJsonLexer.isValidValueStart",
+            1
+          ]
+        ],
+        "weightedAllocationSamples": [
+          [
+            "dev.aicamera.core.PayloadRef.<init> -> [I",
+            138607784
+          ],
+          [
+            "PerformanceProbe.main -> java/lang/String",
+            29345520
+          ],
+          [
+            "jdk.internal.loader.URLClassPath$FileLoader.getResource -> java/net/URL",
+            18890440
+          ],
+          [
+            "java.util.Arrays.copyOf -> [B",
+            11368312
+          ],
+          [
+            "java.util.Arrays.copyOfRange -> [B",
+            10486728
+          ],
+          [
+            "dev.aicamera.jvm.FileStateStore.readEnvelope -> [B",
+            7446792
+          ],
+          [
+            "java.lang.StringLatin1.newString -> java/lang/String",
+            6129232
+          ],
+          [
+            "java.util.regex.Pattern$BitClass.<init> -> [Z",
+            4788376
+          ],
+          [
+            "java.util.ArrayList.<init> -> [Ljava/lang/Object;",
+            3209624
+          ],
+          [
+            "dev.aicamera.core.PayloadRef.<init> -> java/util/regex/Matcher",
+            2570888
+          ],
+          [
+            "java.util.Arrays.copyOf -> [C",
+            2254808
+          ],
+          [
+            "java.util.zip.InflaterInputStream.<init> -> [B",
+            1443008
+          ],
+          [
+            "dev.aicamera.jvm.FileStateStore.writePayload -> [B",
+            1243320
+          ],
+          [
+            "dev.aicamera.core.PayloadRef.<init> -> [Ljava/util/regex/Pattern$GroupHead;",
+            1149392
+          ],
+          [
+            "dev.aicamera.core.PayloadRef.<init> -> java/util/regex/Pattern",
+            1017944
+          ],
+          [
+            "java.util.regex.Pattern.closure -> java/util/regex/Pattern$Curly",
+            912808
+          ],
+          [
+            "java.lang.invoke.DirectMethodHandle.allocateInstance -> java.util.regex.Pattern$$Lambda$20+0x80000002a/764372388",
+            541672
+          ],
+          [
+            "jdk.internal.misc.Unsafe.allocateInstance -> java.util.regex.Pattern$$Lambda$20+0x80000002a/764372388",
+            523264
+          ],
+          [
+            "dev.aicamera.core.PayloadRef.<init> -> java/util/ArrayList",
+            523264
+          ],
+          [
+            "kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeEnum -> java/lang/StringBuilder",
+            523256
+          ]
+        ],
+        "gcEvents": 10
+      }
+    ],
+    "platform": "macOS-26.3.1-arm64-arm-64bit",
+    "java": "openjdk version \"18.0.2\" 2022-07-19",
+    "libraries": {
+      "annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+      "core-0.2.2.jar": "d8ef6a60653f73f5ceaba9c1672a2663b8b39734ed202925ea9943d756888166",
+      "demo-0.2.2.jar": "0163111e0d35702dc131e658d244ff50bd58813d4a970e001f5b7cd29201ecb2",
+      "jvm-adapters-0.2.2.jar": "d78cc5d9818534a83c8e7834541b85cfccfe97a8b978e629dadee4293d789bd7",
+      "kotlin-stdlib-2.2.21.jar": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd",
+      "kotlinx-serialization-core-jvm-1.9.0.jar": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c",
+      "kotlinx-serialization-json-jvm-1.9.0.jar": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8"
+    }
+  },
+  "optimized": {
+    "label": "optimized-0.2.3",
+    "platform": "macOS-26.3.1-arm64-arm-64bit",
+    "java": "openjdk version \"18.0.2\" 2022-07-19",
+    "libraries": {
+      "annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+      "core-0.2.3.jar": "095dd32d3cb603df4526fc064aa555846090fb11a04f26e14a27cd91ac7e056a",
+      "demo-0.2.3.jar": "eb98a60e970d9f87393357f2f1185ef33dc62eebe4976645681b06ac1fb721ad",
+      "jvm-adapters-0.2.3.jar": "c7d8254076fb8685f9cee552733c4f392266294a755ab51fcb6d48380132ac55",
+      "kotlin-stdlib-2.2.21.jar": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd",
+      "kotlinx-serialization-core-jvm-1.9.0.jar": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c",
+      "kotlinx-serialization-json-jvm-1.9.0.jar": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8"
+    },
+    "scope": "JFR samples include startup and warmup; weights are estimates, not exact allocation totals. Do not use profiled timings as benchmark results.",
+    "reports": [
+      {
+        "case": "render",
+        "cpuTopFrames": [
+          [
+            "java.lang.invoke.VarHandleByteArrayAsInts$ArrayHandle.index",
+            64
+          ],
+          [
+            "dev.aicamera.jvm.PixelTransform$WarmLookup.applyBgr",
+            36
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.putByteData",
+            14
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.getByteData",
+            13
+          ],
+          [
+            "sun.security.provider.SHA2.implCompress0",
+            4
+          ],
+          [
+            "java.lang.invoke.VarForm.getMemberName",
+            1
+          ],
+          [
+            "sun.nio.ch.FileChannelImpl.<init>",
+            1
+          ],
+          [
+            "kotlin.TuplesKt.to",
+            1
+          ],
+          [
+            "jdk.jfr.internal.RequestEngine.run_requests",
+            1
+          ],
+          [
+            "java.lang.invoke.Invokers$Holder.linkToTargetMethod",
+            1
+          ]
+        ],
+        "weightedAllocationSamples": [
+          [
+            "sun.awt.image.ByteInterleavedRaster.getByteData -> [B",
+            454328656
+          ],
+          [
+            "java.awt.image.DataBufferByte.<init> -> [B",
+            254391416
+          ],
+          [
+            "java.awt.image.PixelInterleavedSampleModel.createSubsetSampleModel -> [I",
+            54367136
+          ],
+          [
+            "jdk.internal.org.objectweb.asm.MethodWriter.<init> -> jdk/internal/org/objectweb/asm/ByteVector",
+            18890336
+          ],
+          [
+            "java.nio.file.Files.read -> [B",
+            7214400
+          ],
+          [
+            "java.util.Arrays.copyOf -> [B",
+            2728792
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.createWritableChild -> java/awt/Rectangle",
+            818568
+          ],
+          [
+            "java.lang.reflect.Array.newArray -> [Ljava/lang/invoke/LambdaForm$Name;",
+            632024
+          ],
+          [
+            "java.util.zip.InflaterInputStream.<init> -> [B",
+            580512
+          ],
+          [
+            "java.awt.image.ComponentSampleModel.getBandOffsets -> [I",
+            523248
+          ],
+          [
+            "dev.aicamera.jvm.JvmImageProcessor.render$lambda$1 -> [B",
+            522520
+          ],
+          [
+            "java.lang.ClassLoader.defineClass0 -> java/lang/Class",
+            495976
+          ],
+          [
+            "java.lang.invoke.VarForm.<init> -> java/lang/Class",
+            481312
+          ],
+          [
+            "sun.util.locale.provider.LocaleProviderAdapter.getAdapter -> java/util/concurrent/ConcurrentHashMap",
+            451240
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.createWritableChild -> sun/awt/image/ByteInterleavedRaster",
+            447096
+          ],
+          [
+            "java.awt.image.ComponentSampleModel.<init> -> [I",
+            384072
+          ],
+          [
+            "java.lang.invoke.MethodType.makeImpl -> java/lang/invoke/MethodType",
+            312768
+          ],
+          [
+            "PerformanceProbe.main -> java/lang/String",
+            270208
+          ],
+          [
+            "java.lang.CharacterData00.<clinit> -> [I",
+            211384
+          ],
+          [
+            "sun.management.MemoryImpl.getMemoryUsage0 -> java/lang/management/MemoryUsage",
+            109544
+          ]
+        ],
+        "gcEvents": 39
+      },
+      {
+        "case": "render-rotate",
+        "cpuTopFrames": [
+          [
+            "java.lang.invoke.VarHandleByteArrayAsInts$ArrayHandle.index",
+            63
+          ],
+          [
+            "dev.aicamera.jvm.PixelTransform.rotateBgr",
+            34
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.getByteData",
+            14
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.putByteData",
+            7
+          ],
+          [
+            "sun.security.provider.SHA2.implCompress0",
+            1
+          ],
+          [
+            "java.lang.invoke.MemberName.<init>",
+            1
+          ],
+          [
+            "java.lang.invoke.MethodType$ConcurrentWeakInternSet.expungeStaleElements",
+            1
+          ],
+          [
+            "jdk.internal.misc.Unsafe.putAddress",
+            1
+          ],
+          [
+            "sun.security.provider.SHA2.implCompress",
+            1
+          ],
+          [
+            "java.lang.invoke.BoundMethodHandle.<init>",
+            1
+          ]
+        ],
+        "weightedAllocationSamples": [
+          [
+            "sun.awt.image.ByteInterleavedRaster.getByteData -> [B",
+            435961680
+          ],
+          [
+            "dev.aicamera.jvm.PixelTransform.apply -> [B",
+            253949824
+          ],
+          [
+            "java.awt.image.DataBufferByte.<init> -> [B",
+            253421888
+          ],
+          [
+            "java.awt.image.PixelInterleavedSampleModel.createSubsetSampleModel -> [I",
+            74269104
+          ],
+          [
+            "jdk.internal.loader.URLClassPath$FileLoader.getResource -> java/lang/Class",
+            18890312
+          ],
+          [
+            "java.nio.file.Files.read -> [B",
+            7214432
+          ],
+          [
+            "java.util.Arrays.copyOf -> [B",
+            4233632
+          ],
+          [
+            "java.lang.Throwable.fillInStackTrace -> [J",
+            1046016
+          ],
+          [
+            "sun.awt.image.ByteInterleavedRaster.createWritableChild -> sun/awt/image/ByteInterleavedRaster",
+            657360
+          ],
+          [
+            "java.util.Formatter.parse -> java/util/Formatter$FormatSpecifier",
+            523240
+          ],
+          [
+            "dev.aicamera.jvm.AtomicFilesKt.sha256 -> [B",
+            517160
+          ],
+          [
+            "javax.imageio.stream.ImageOutputStreamImpl.flushBits -> java/lang/String",
+            517048
+          ],
+          [
+            "dev.aicamera.jvm.PixelTransform.rotateBgr -> kotlin/ranges/IntRange",
+            418096
+          ],
+          [
+            "java.lang.StringLatin1.newString -> java/lang/String",
+            312768
+          ],
+          [
+            "dev.aicamera.jvm.PixelTransform.apply -> [I",
+            267560
+          ],
+          [
+            "dev.aicamera.jvm.FileAssets.path -> [B",
+            222696
+          ],
+          [
+            "java.awt.image.PixelInterleavedSampleModel.createSubsetSampleModel -> java/awt/image/PixelInterleavedSampleModel",
+            151920
+          ],
+          [
+            "java.util.zip.InflaterInputStream.<init> -> [B",
+            143056
+          ],
+          [
+            "PerformanceProbe.main -> java/lang/String",
+            118784
+          ],
+          [
+            "sun.management.MemoryImpl.getMemoryUsage0 -> java/lang/management/MemoryUsage",
+            93416
+          ]
+        ],
+        "gcEvents": 35
+      },
+      {
+        "case": "state-read",
+        "cpuTopFrames": [
+          [
+            "java.lang.invoke.VarHandleByteArrayAsInts$ArrayHandle.index",
+            13
+          ],
+          [
+            "sun.security.provider.SHA2.implCompress0",
+            2
+          ],
+          [
+            "kotlinx.serialization.json.internal.JsonToStringWriter.writeQuoted",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.JsonToStringWriter.appendStringSlowPath",
+            1
+          ],
+          [
+            "java.lang.Object.<init>",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.AbstractJsonLexer.consumeString",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeNotNullMark",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.StringJsonLexer.consumeKeyString",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.StreamingJsonDecoder.beginStructure",
+            1
+          ],
+          [
+            "java.lang.StringLatin1.newString",
+            1
+          ],
+          [
+            "java.lang.String.length",
+            1
+          ],
+          [
+            "java.lang.AbstractStringBuilder.appendChars",
+            1
+          ],
+          [
+            "jdk.internal.misc.Unsafe.checkPointer",
+            1
+          ],
+          [
+            "java.lang.StringLatin1.indexOf",
+            1
+          ],
+          [
+            "kotlinx.serialization.json.internal.StringJsonLexer.consumeNextToken",
+            1
+          ]
+        ],
+        "weightedAllocationSamples": [
+          [
+            "java.util.Arrays.copyOf -> [B",
+            106178192
+          ],
+          [
+            "java.lang.StringLatin1.newString -> java/lang/String",
+            26885072
+          ],
+          [
+            "java.util.Arrays.copyOfRange -> [B",
+            26686072
+          ],
+          [
+            "jdk.internal.org.objectweb.asm.MethodWriter.<init> -> jdk/internal/org/objectweb/asm/ByteVector",
+            18890152
+          ],
+          [
+            "dev.aicamera.jvm.FileStateStore.readEnvelope -> [B",
+            15010792
+          ],
+          [
+            "java.util.LinkedHashMap.newNode -> java/util/LinkedHashMap$Entry",
+            3370704
+          ],
+          [
+            "java.util.HashMap.resize -> [Ljava/util/HashMap$Node;",
+            3030064
+          ],
+          [
+            "kotlinx.serialization.json.internal.StreamingJsonDecoder.beginStructure -> kotlinx/serialization/json/internal/StreamingJsonDecoder",
+            2137600
+          ],
+          [
+            "java.util.Arrays.copyOf -> [C",
+            1803736
+          ],
+          [
+            "dev.aicamera.jvm.FileStateStore.writePayload -> [B",
+            1243320
+          ],
+          [
+            "dev.aicamera.core.PayloadRef$$serializer.deserialize -> dev/aicamera/core/PayloadRef",
+            1105800
+          ],
+          [
+            "java.lang.Long.toString -> [B",
+            708376
+          ],
+          [
+            "java.lang.AbstractStringBuilder.<init> -> [B",
+            708256
+          ],
+          [
+            "kotlinx.serialization.internal.LinkedHashMapSerializer.builder -> java/util/LinkedHashMap",
+            611624
+          ],
+          [
+            "kotlinx.serialization.internal.LinkedHashSetSerializer.builder -> java/util/LinkedHashSet",
+            582520
+          ],
+          [
+            "java.util.zip.InflaterInputStream.<init> -> [B",
+            563016
+          ],
+          [
+            "dev.aicamera.core.AssetRecord$$serializer.deserialize -> dev/aicamera/core/AssetRecord",
+            526304
+          ],
+          [
+            "dev.aicamera.core.PayloadRef$$serializer.deserialize -> kotlinx/serialization/json/internal/StreamingJsonDecoder",
+            522224
+          ],
+          [
+            "java.util.concurrent.ConcurrentHashMap.transfer -> [Ljava/util/concurrent/ConcurrentHashMap$Node;",
+            485320
+          ],
+          [
+            "java.lang.StringUTF16.compress -> [B",
+            443848
+          ]
+        ],
+        "gcEvents": 8
+      }
+    ]
+  },
+  "runtimeDiagnostics": {
+    "jvmArchitecture": "aarch64",
+    "UseSHA": false,
+    "nativeJavaBinary": "arm64",
+    "observedDate": "2026-11-07"
+  }
+}
