@@ -19,6 +19,10 @@ internal class ProfessionalPresetStore(context: Context) {
         val names=prefs.getStringSet("names",emptySet()).orEmpty().toMutableSet();names.add(name)
         prefs.edit().putStringSet("names",names).putString(name,json.toString()).apply()
     }
+    fun delete(name: String) {
+        val names=prefs.getStringSet("names",emptySet()).orEmpty().toMutableSet()
+        if (names.remove(name)) prefs.edit().putStringSet("names",names).remove(name).apply()
+    }
     fun load(name: String): ProfessionalSettings? = runCatching {
         val value=JSONObject(prefs.getString(name,null) ?: return null)
         ProfessionalSettings(

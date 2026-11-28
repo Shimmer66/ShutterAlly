@@ -1,12 +1,9 @@
 package dev.aicamera.app
 
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
 import android.text.InputType
 import android.text.TextUtils
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -24,9 +21,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.doOnLayout
 import androidx.core.widget.doAfterTextChanged
+import dev.aicamera.core.CoachActor
 import dev.aicamera.core.PhotographySpeaker
 import dev.aicamera.core.PhotographyTurn
-import kotlin.math.roundToInt
 
 internal enum class AssistantSubmission { CLOUD, LOCAL, KEEP_DRAFT, NEEDS_CONNECTION }
 
@@ -40,14 +37,17 @@ internal class PhotographyAssistant(
     private val connection: () -> Unit,
     private val undo: () -> Unit = {}
 ) {
-    private fun dp(value: Int) = (context.resources.displayMetrics.density * value).roundToInt()
+    private fun dp(value: Int) = AiUiStyle.dp(context, value)
 
+    private val accent = context.getColor(R.color.shooting_mode_accent)
     private val panel = LinearLayout(context)
     private var onDismiss: (() -> Unit)? = null
     private var popup: PopupMenu? = null
     private var history: ScrollView? = null
+    private var historyDivider: View? = null
     private var turns = emptyList<PhotographyTurn>()
     private var currentState = 0
+    private var currentActor: CoachActor? = null
     private var canApply = false
     private var canUndo = false
     private val input = EditText(context).apply {
@@ -58,11 +58,11 @@ internal class PhotographyAssistant(
         imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         maxLines = 2
         minLines = 1
-        minHeight = dp(48)
-        setPadding(dp(14), dp(8), dp(2), dp(8))
-        textSize = 15f
-        setTextColor(0xfff5f4f1.toInt())
-        setHintTextColor(0xffb3b4b6.toInt())
+        minHeight = dp(40)
+        setPadding(dp(12), dp(6), dp(2), dp(6))
+        textSize = 13f
+        setTextColor(AiUiStyle.TEXT_PRIMARY)
+        setHintTextColor(0xff9aa0a6.toInt())
         gravity = Gravity.START or Gravity.CENTER_VERTICAL
         filters = arrayOf(InputFilter.LengthFilter(500))
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
@@ -75,29 +75,42 @@ internal class PhotographyAssistant(
     private val more = icon(R.id.assistant_more, R.drawable.ic_more, R.string.assistant_more)
     private val dot = View(context).apply {
         id = R.id.assistant_config_dot
-        background = rounded(0xffef6664.toInt(), 3)
+        background = AiUiStyle.rounded(0xffef6664.toInt(), 3, context)
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+    private val roleTag = TextView(context).apply {
+        id = R.id.assistant_role
+        setText(R.string.ai_actor_subject)
+        setTextColor(accent)
+        textSize = 11f
+        setPadding(0, 0, dp(5), 0)
+        visibility = View.GONE
     }
     private val status = TextView(context).apply {
         id = R.id.assistant_status
-        setTextColor(0xffefefed.toInt())
-        textSize = 14f
+        setTextColor(AiUiStyle.TEXT_PRIMARY)
+        textSize = 12f
         maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
+        setLineSpacing(0f, 1.08f)
         setPadding(0, dp(4), dp(4), dp(4))
         accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         visibility = View.GONE
     }
     private val action = Button(context, null, 0, R.style.CameraButton).apply {
-        textSize = 13f
-        setTextColor(0xffffd563.toInt())
+        textSize = 11.5f
+        setTextColor(accent)
+        minHeight = dp(34)
+        minimumHeight = dp(34)
+        setPadding(dp(6), 0, dp(6), 0)
         setOnClickListener { if (id == R.id.assistant_undo) undo() else apply() }
     }
     private val responseRow = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(11), 0, dp(2), 0)
+        setPadding(dp(10), dp(1), dp(4), dp(1))
+        addView(roleTag, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         addView(status, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        addView(action, LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)))
+        addView(action, LinearLayout.LayoutParams(WRAP_CONTENT, dp(34)))
         visibility = View.GONE
     }
     private var configured = false
@@ -125,26 +138,29 @@ internal class PhotographyAssistant(
         val collapse = icon(R.id.assistant_close, R.drawable.ic_assistant_collapse, R.string.assistant_collapse)
         val field = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(0xff2b2c2e.toInt(), 24)
+            background = AiUiStyle.rounded(0xff26282b.toInt(), 20, context, AiUiStyle.STROKE_SUBTLE)
             addView(input, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(sendButton, LinearLayout.LayoutParams(dp(48), dp(48)))
+            addView(sendButton, LinearLayout.LayoutParams(dp(38), dp(38)))
         }
         val menuAnchor = FrameLayout(context).apply {
-            addView(more, FrameLayout.LayoutParams(dp(48), dp(48)))
+            addView(more, FrameLayout.LayoutParams(dp(40), dp(40)))
             addView(dot, FrameLayout.LayoutParams(dp(5), dp(5), Gravity.TOP or Gravity.END).apply {
-                topMargin = dp(13)
-                marginEnd = dp(9)
+                topMargin = dp(9)
+                marginEnd = dp(7)
             })
         }
         val composer = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(collapse, LinearLayout.LayoutParams(dp(48), dp(48)))
-            addView(field, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(menuAnchor, LinearLayout.LayoutParams(dp(48), dp(48)))
+            addView(collapse, LinearLayout.LayoutParams(dp(40), dp(40)))
+            addView(field, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                marginStart = dp(2)
+                marginEnd = dp(2)
+            })
+            addView(menuAnchor, LinearLayout.LayoutParams(dp(40), dp(40)))
         }
         panel.apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(2), dp(4), dp(2), dp(4))
+            setPadding(dp(4), dp(3), dp(4), dp(3))
             setBackgroundResource(R.drawable.assistant_sheet_surface)
             accessibilityPaneTitle = context.getString(R.string.ai_assistant)
             // Taps on a reply should not focus the scene underneath the panel.
@@ -185,16 +201,9 @@ internal class PhotographyAssistant(
         }
     }
 
-    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
-        cornerRadius = dp(radius).toFloat()
-        setColor(color)
-    }
-
     private fun icon(viewId: Int, drawable: Int, label: Int) = ImageButton(context).apply {
         id = viewId
-        val ripple = TypedValue()
-        context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
-        setBackgroundResource(ripple.resourceId)
+        setBackgroundResource(AiUiStyle.borderlessRipple(context))
         setImageResource(drawable)
         setPadding(0, 0, 0, 0)
         scaleType = ImageView.ScaleType.CENTER
@@ -259,8 +268,9 @@ internal class PhotographyAssistant(
     }
 
     fun render(turns: List<PhotographyTurn>, state: Int, enabled: Boolean, canApply: Boolean, isConfigured: Boolean,
-               canUndo: Boolean = false, parameterText: String? = null) {
+               canUndo: Boolean = false, parameterText: String? = null, actor: CoachActor? = null) {
         this.parameterText = parameterText
+        this.currentActor = actor
         configured = isConfigured
         continuousEnabled = enabled
         more.isSelected = enabled
@@ -296,6 +306,8 @@ internal class PhotographyAssistant(
             history == null -> latest?.text
             else -> null
         }
+        val showSubjectTag = !text.isNullOrEmpty() && !hasStatus && history == null && currentActor == CoachActor.SUBJECT
+        roleTag.visibility = if (showSubjectTag) View.VISIBLE else View.GONE
         status.visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
         if (text != null) status.textIfChanged(text)
         action.id = if (canApply) R.id.apply_advice else R.id.assistant_undo
@@ -308,23 +320,33 @@ internal class PhotographyAssistant(
         hideKeyboard()
         val scroll = object : ScrollView(context) {
             override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-                val cap = minOf(dp(144), (resources.displayMetrics.heightPixels * .2f).roundToInt())
+                val cap = minOf(dp(136), (resources.displayMetrics.heightPixels * .2f).toInt())
                 val available = if (MeasureSpec.getMode(heightSpec) == MeasureSpec.UNSPECIFIED) cap
                     else minOf(cap, MeasureSpec.getSize(heightSpec))
                 super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(available, MeasureSpec.AT_MOST))
             }
         }
         scroll.id = R.id.assistant_messages
+        scroll.isVerticalScrollBarEnabled = false
         scroll.addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), dp(4), dp(10), dp(4))
+            setPadding(dp(8), dp(4), dp(8), dp(4))
         })
+        val divider = View(context).apply { setBackgroundColor(AiUiStyle.HAIRLINE) }
         history = scroll
+        historyDivider = divider
         panel.addView(scroll, 0, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, 1f))
+        panel.addView(divider, 1, LinearLayout.LayoutParams(MATCH_PARENT, maxOf(1, dp(1))).apply {
+            marginStart = dp(8)
+            marginEnd = dp(8)
+            bottomMargin = dp(2)
+        })
         renderHistory(scroll)
     }
 
     private fun closeHistory() {
+        historyDivider?.let(panel::removeView)
+        historyDivider = null
         history?.let(panel::removeView)
         history = null
     }
@@ -339,14 +361,18 @@ internal class PhotographyAssistant(
             val mine = turn.role == PhotographySpeaker.USER
             val message = TextView(context).apply {
                 text = turn.text
-                textSize = 14f
-                setTextColor(if (mine) 0xffc7c7c4.toInt() else Color.WHITE)
-                setPadding(0, dp(4), 0, dp(4))
+                textSize = 12f
+                setLineSpacing(0f, 1.1f)
+                setTextColor(if (mine) 0xffd2d4d6.toInt() else AiUiStyle.TEXT_PRIMARY)
+                background = AiUiStyle.rounded(if (mine) 0xff26282b.toInt() else 0xff1c1e21.toInt(), 10, context)
+                setPadding(dp(10), dp(5), dp(10), dp(5))
                 contentDescription = context.getString(if (mine) R.string.assistant_user else R.string.ai_assistant) + "，" + turn.text
             }
             messages.addView(message, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
                 gravity = if (mine) Gravity.END else Gravity.START
-                if (mine) marginStart = dp(30) else marginEnd = dp(22)
+                topMargin = dp(2)
+                bottomMargin = dp(2)
+                if (mine) marginStart = dp(36) else marginEnd = dp(28)
             })
         }
         messages.doOnLayout {

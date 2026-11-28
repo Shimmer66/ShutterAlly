@@ -20,15 +20,15 @@ object ColorControls {
         for ((label, value) in listOf(R.string.color_natural to PhotoColor(),
             R.string.color_warm to PhotoColor(temperature = .25, contrast = 1.04, saturation = .95, highlights = -.12, shadows = .10),
             R.string.color_soft to PhotoColor(contrast = .92, saturation = .9, highlights = -.18, shadows = .15))) {
-            val button=Button(context).apply { setText(label);setOnClickListener { update(value) } }
-            refresh += { button.isSelected=color==value;button.setTextColor(if(button.isSelected) 0xffedc478.toInt() else 0xffa2a6a9.toInt()) }
-            styles.addView(button,LinearLayout.LayoutParams(0,48.dp(context),1f))
+            val button=Button(context).apply { setText(label);textSize=12f;setOnClickListener { update(value) } }
+            refresh += { button.isSelected=color==value;button.setTextColor(if(button.isSelected) AiUiStyle.ACCENT else AiUiStyle.TEXT_SECONDARY) }
+            styles.addView(button,LinearLayout.LayoutParams(0,38.dp(context),1f))
         }
         panel.addView(styles)
         fun slider(label: Int, min: Double, max: Double, value: () -> Double, change: (Double) -> PhotoColor) {
-            val page=LinearLayout(context).apply { orientation=LinearLayout.VERTICAL;setPadding(0,8.dp(context),0,12.dp(context)) }
-            val readout=TextView(context).apply { textSize=28f;typeface=android.graphics.Typeface.MONOSPACE;gravity=android.view.Gravity.CENTER }
-            page.addView(readout,LinearLayout.LayoutParams(-1,48.dp(context)))
+            val page=LinearLayout(context).apply { orientation=LinearLayout.VERTICAL;setPadding(0,6.dp(context),0,8.dp(context)) }
+            val readout=TextView(context).apply { textSize=18f;setTextColor(AiUiStyle.TEXT_PRIMARY);typeface=android.graphics.Typeface.MONOSPACE;gravity=android.view.Gravity.CENTER }
+            page.addView(readout,LinearLayout.LayoutParams(-1,36.dp(context)))
             val bar = SeekBar(context).apply {
                 this.max = 200;contentDescription=context.getString(label)
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {

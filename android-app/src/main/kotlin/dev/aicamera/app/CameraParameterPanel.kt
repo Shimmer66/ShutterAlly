@@ -1,7 +1,6 @@
 package dev.aicamera.app
 
 import android.content.Context
-import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -20,9 +19,9 @@ internal class CameraParameterPanel(context: Context,private val grouped: Boolea
     private val selections=mutableMapOf<Int,Int>()
     private var selected=0
     private var selectedGroup=0
-    private val targetHeight=(44*resources.displayMetrics.density).toInt()
-    private val accent=Color.rgb(237,196,120)
-    private val muted=Color.rgb(162,166,169)
+    private val targetHeight=(38*resources.displayMetrics.density).toInt()
+    private val accent=AiUiStyle.ACCENT
+    private val muted=AiUiStyle.TEXT_SECONDARY
     var onSelectionChanged: (() -> Unit)?=null
     init {
         orientation=VERTICAL
@@ -31,7 +30,7 @@ internal class CameraParameterPanel(context: Context,private val grouped: Boolea
                 R.string.pro_group_focus to R.id.pro_group_focus,
                 R.string.pro_group_imaging to R.id.pro_group_imaging,
                 R.string.pro_group_aids to R.id.pro_group_aids).forEach { (label,id) ->
-                val button=Button(context).apply { this.id=id;setText(label);textSize=13f
+                val button=Button(context).apply { this.id=id;setText(label);textSize=12f
                     setOnClickListener {
                         if(selectedGroup!=label) {
                             selections[selectedGroup]=selected;selectedGroup=label
@@ -54,7 +53,7 @@ internal class CameraParameterPanel(context: Context,private val grouped: Boolea
         val group=category(label);groups+=group
         if(selectedGroup==0) selectedGroup=group
         buttons+=Button(context).apply {
-            id=tabId;setText(label);textSize=13f
+            id=tabId;setText(label);textSize=12f
             setOnClickListener { if(selected!=index) { selected=index;selections[selectedGroup]=index;refresh();onSelectionChanged?.invoke() } }
         }
         grids.remove(if(grouped) group else 0)

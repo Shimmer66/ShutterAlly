@@ -15,14 +15,15 @@ internal fun MutableList<() -> Unit>.refreshWhenVisible(view: View,refresh: () -
     add { if(view.isShown) refresh() }
 }
 
-/** Two-column, mutually exclusive native radio choices with 48dp touch targets. */
+/** Two-column, mutually exclusive native radio choices with compact dark styling. */
 internal class ParameterChoiceGrid(context: Context,labels: List<Int>,selected: (Int) -> Unit) : LinearLayout(context) {
     private val choices=labels.mapIndexed { index,label -> RadioButton(context).apply {
-        id=View.generateViewId();setText(label);textSize=14f;setOnClickListener { selected(index) }
+        id=View.generateViewId();setText(label);AiUiStyle.run { applyCompactRadioStyle() }
+        setOnClickListener { selected(index) }
     } }
     init {
         orientation=VERTICAL
-        val height=(48*resources.displayMetrics.density).toInt()
+        val height=(40*resources.displayMetrics.density).toInt()
         choices.chunked(2).forEach { cells ->
             val row=LinearLayout(context)
             cells.forEach { it.minHeight=height;row.addView(it,LayoutParams(0,LayoutParams.WRAP_CONTENT,1f)) }

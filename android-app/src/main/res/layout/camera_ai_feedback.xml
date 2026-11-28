@@ -1,12 +1,16 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ai_feedback" android:layout_width="wrap_content" android:layout_height="wrap_content"
     android:layout_gravity="center_horizontal" android:layout_marginHorizontal="16dp" android:layout_marginBottom="4dp"
-    android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="2dp"
+    android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="4dp"
     android:background="@drawable/camera_ai_feedback_bg" android:visibility="gone">
+    <TextView android:id="@+id/ai_feedback_role" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingEnd="5dp" android:textSize="11sp" android:fontFamily="sans-serif-medium"
+        android:textColor="@color/shooting_mode_accent" android:visibility="gone" />
     <TextView android:id="@+id/ai_feedback_text" android:layout_width="0dp" android:layout_height="wrap_content"
-        android:layout_weight="1" android:maxLines="2" android:ellipsize="end" android:maxWidth="252dp"
-        android:accessibilityLiveRegion="polite" android:textSize="13sp" android:textColor="#FFFFFF" />
+        android:layout_weight="1" android:maxLines="2" android:ellipsize="end" android:maxWidth="236dp"
+        android:paddingVertical="6dp" android:lineSpacingMultiplier="1.08"
+        android:accessibilityLiveRegion="polite" android:textSize="12sp" android:textColor="#EFEFEB" />
     <Button android:id="@+id/ai_feedback_action" style="@style/CameraButton"
-        android:layout_width="wrap_content" android:layout_height="48dp" android:paddingHorizontal="10dp"
-        android:textColor="#FFD44A" android:textSize="12sp" />
+        android:layout_width="wrap_content" android:layout_height="38dp" android:minHeight="38dp"
+        android:paddingHorizontal="8dp" android:textColor="@color/shooting_mode_accent" android:textSize="11.5sp" />
 </LinearLayout>

@@ -23,9 +23,12 @@ internal object ProfessionalControls {
                        auto: () -> Unit,commit: (Double) -> Unit) {
             val panel=LinearLayout(context).apply { orientation=LinearLayout.VERTICAL }
             var updating=false
-            val toggle=Switch(context).apply { this.id=R.id.pro_auto_toggle;setText(R.string.pro_auto);isChecked=automatic() }
-            val value=TextView(context).apply { textSize=28f;setTextColor(0xffefefeb.toInt());typeface=Typeface.MONOSPACE;gravity=Gravity.CENTER }
-            val readback=TextView(context).apply { this.id=R.id.pro_readback;textSize=12f;setTextColor(0xff9aa0a6.toInt());gravity=Gravity.CENTER }
+            val toggle=Switch(context).apply {
+                this.id=R.id.pro_auto_toggle;setText(R.string.pro_auto);isChecked=automatic()
+                AiUiStyle.run { applyCompactSwitchStyle(context) }
+            }
+            val value=TextView(context).apply { textSize=18f;setTextColor(AiUiStyle.TEXT_PRIMARY);typeface=Typeface.MONOSPACE;gravity=Gravity.CENTER }
+            val readback=TextView(context).apply { this.id=R.id.pro_readback;textSize=11.5f;setTextColor(AiUiStyle.TEXT_SECONDARY);gravity=Gravity.CENTER }
             fun fromProgress(p: Int)=if (log) exp(ln(min)+(ln(max)-ln(min))*p/1000) else min+(max-min)*p/1000
             fun progress(v: Double)=if(max<=min) 0 else ((if(log) (ln(v.coerceIn(min,max))-ln(min))/(ln(max)-ln(min)) else (v-min)/(max-min))*1000).roundToInt().coerceIn(0,1000)
             val bar=SeekBar(context).apply { this.id=id;this.max=1000;contentDescription=context.getString(label) }
@@ -40,8 +43,8 @@ internal object ProfessionalControls {
                 override fun onStartTrackingTouch(view: SeekBar?) {}
                 override fun onStopTrackingTouch(view: SeekBar?) { before();commit(fromProgress(bar.progress));update() }
             })
-            panel.addView(toggle,LinearLayout.LayoutParams(-1,dp(48)))
-            panel.addView(value,LinearLayout.LayoutParams(-1,dp(44)))
+            panel.addView(toggle,LinearLayout.LayoutParams(-1,dp(42)))
+            panel.addView(value,LinearLayout.LayoutParams(-1,dp(36)))
             panel.addView(readback,LinearLayout.LayoutParams(-1,dp(24)))
             panel.addView(bar,LinearLayout.LayoutParams(-1,dp(48)))
             refresh.refreshWhenVisible(panel,update);update();pages.page(label,panel,when(id) { R.id.pro_iso_slider -> R.id.pro_iso_tab;R.id.pro_shutter_slider -> R.id.pro_shutter_tab;else -> R.id.pro_focus_tab })

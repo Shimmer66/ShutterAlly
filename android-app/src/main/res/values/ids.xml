@@ -13,6 +13,8 @@
     <item name="mode_photo" type="id" />
     <item name="mode_more" type="id" />
     <item name="assistant_messages" type="id" />
+    <item name="assistant_role" type="id" />
+    <item name="ai_feedback_role" type="id" />
     <item name="image_edit_config_dot" type="id" />
     <item name="photo_ai_edit" type="id" />
     <item name="image_edit_compare" type="id" />

@@ -859,7 +859,8 @@ class CameraActivity : ComponentActivity() {
             val instruction = currentAdvice?.advice?.instruction
             if (instruction.isNullOrEmpty()) proposed else "$proposed\n$instruction"
         }
-        assistant?.render(assistantTurns, aiStatus, guidance.continuous(), canApply, guidance.ready(), canUndoAiAdjustment, parameterText)
+        val activeActor = if (currentAdvice != null && fresh && aiStatus == 0) currentAdvice?.advice?.actor else null
+        assistant?.render(assistantTurns, aiStatus, guidance.continuous(), canApply, guidance.ready(), canUndoAiAdjustment, parameterText, activeActor)
         val now = SystemClock.uptimeMillis()
         val pending = aiStatus == R.string.ai_analyzing || aiStatus == R.string.ai_waiting
         val terminal = aiStatus != 0 && !pending && aiStatus != R.string.ai_off && aiStatus != R.string.ai_unconfigured
@@ -884,6 +885,8 @@ class CameraActivity : ComponentActivity() {
         }
         feedback.visibility = if (text == null) View.GONE else View.VISIBLE
         if (text != null) {
+            findViewById<TextView>(R.id.ai_feedback_role).visibility =
+                if (activeActor == CoachActor.SUBJECT) View.VISIBLE else View.GONE
             findViewById<TextView>(R.id.ai_feedback_text).textIfChanged(text)
             val action = when {
                 canApply -> R.string.ai_apply
@@ -1290,18 +1293,25 @@ class CameraActivity : ComponentActivity() {
         configureHistogram(colorProcessor)
     }
     private fun captureAidsPanel(): LinearLayout {
-        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(8)) }
-        fun option(id: Int,label: Int,key: String) {
-            panel.addView(Switch(this).apply { this.id=id;setText(label);isChecked=preferences.getBoolean(key,false)
-                setOnCheckedChangeListener { _,value -> preferences.edit().putBoolean(key,value).apply();updateCaptureAids() }
-            },LinearLayout.LayoutParams(-1,dp(48)))
+        val wrapper=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(6),dp(14),dp(6)) }
+        val card=AiUiStyle.card(this) {
+            var count=0
+            fun addSwitch(id: Int,label: Int,checked: Boolean,onChanged: (Boolean) -> Unit) {
+                if (count++>0) addView(AiUiStyle.hairline(this@CameraActivity, 0))
+                addView(AiUiStyle.switchRow(this@CameraActivity,id,label,checked,onChanged),LinearLayout.LayoutParams(-1,-2))
+            }
+            if(levelMonitor.available) addSwitch(R.id.level_enabled,R.string.camera_level,preferences.getBoolean("cameraLevel",false)) { value ->
+                preferences.edit().putBoolean("cameraLevel",value).apply();updateCaptureAids()
+            }
+            addSwitch(R.id.histogram_enabled,R.string.preview_histogram,preferences.getBoolean("previewHistogram",false)) { value ->
+                preferences.edit().putBoolean("previewHistogram",value).apply();updateCaptureAids()
+            }
+            addSwitch(R.id.settings_grid,R.string.grid,this@CameraActivity.overlay.grid) { value ->
+                this@CameraActivity.overlay.grid=value
+            }
         }
-        if(levelMonitor.available) option(R.id.level_enabled,R.string.camera_level,"cameraLevel")
-        option(R.id.histogram_enabled,R.string.preview_histogram,"previewHistogram")
-        panel.addView(Switch(this).apply { id=R.id.settings_grid;setText(R.string.grid);isChecked=this@CameraActivity.overlay.grid
-            setOnCheckedChangeListener { _,value -> this@CameraActivity.overlay.grid=value }
-        },LinearLayout.LayoutParams(-1,dp(48)))
-        return panel
+        wrapper.addView(card,LinearLayout.LayoutParams(-1,-2))
+        return wrapper
     }
     private fun showCaptureAids() {
         val dialog=AlertDialog.Builder(this).setTitle(R.string.capture_aids).setView(captureAidsPanel()).setPositiveButton(R.string.close,null).show()
@@ -1371,75 +1381,203 @@ class CameraActivity : ComponentActivity() {
     private fun showSettings() {
         assistant?.dismiss()
         refreshVendorCapabilities()
-        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(8)) }
+        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(2),dp(14),dp(8)) }
         lateinit var dialog: AlertDialog
-        fun item(label: Int,action: () -> Unit) { panel.addView(Button(this).apply { setText(label);setOnClickListener { action() } }) }
-        fun extensionSwitch(viewId: Int, label: Int, key: String, checked: Boolean) {
-            panel.addView(Switch(this).apply {
-                id = viewId
-                setText(label)
-                isChecked = checked
-                setOnCheckedChangeListener { _, value ->
-                    preferences.edit().putBoolean(key, value).apply()
-                    dialog.dismiss()
-                    changeFormat(daily)
-                }
-            })
+
+        fun addCardRows(card: LinearLayout, builders: List<() -> View>) {
+            builders.forEachIndexed { index, create ->
+                if (index>0) card.addView(AiUiStyle.hairline(this, 0))
+                card.addView(create(),LinearLayout.LayoutParams(-1,-2))
+            }
+        }
+
+        val resolutionSummary = daily.width?.let { w ->
+            val (fitW, fitH) = PhotoViewfinderGeometry.fit(w, daily.height!!, daily.aspect, true)
+            getString(R.string.resolution_value, fitW, fitH)
+        } ?: getString(R.string.resolution_auto)
+        val activeAids = buildList {
+            if (overlay.grid) add(getString(R.string.grid))
+            if (preferences.getBoolean("previewHistogram", false)) add(getString(R.string.preview_histogram))
+            if (levelMonitor.available && preferences.getBoolean("cameraLevel", false)) add(getString(R.string.camera_level))
+        }
+        val aidsSummary = if (activeAids.isEmpty()) getString(R.string.settings_aids_off) else activeAids.joinToString(" · ")
+
+        panel.addView(AiUiStyle.sectionTitle(this, R.string.settings_section_capture))
+        val captureRows = mutableListOf<() -> View>()
+        captureRows += { AiUiStyle.actionRow(this, R.string.resolution, resolutionSummary) { dialog.dismiss(); chooseResolution() } }
+        fun extensionRow(viewId: Int, label: Int, key: String, checked: Boolean): () -> View = {
+            AiUiStyle.switchRow(this, viewId, label, checked) { value ->
+                preferences.edit().putBoolean(key, value).apply()
+                dialog.dismiss()
+                changeFormat(daily)
+            }
         }
         if (shootingMode in listOf(ShootingMode.PHOTO, ShootingMode.PORTRAIT) && VendorPhotoEffect.HDR in availableVendorEffects)
-            extensionSwitch(R.id.photo_hdr, R.string.photo_hdr, "photoHdr", photoHdr)
+            captureRows += extensionRow(R.id.photo_hdr, R.string.photo_hdr, "photoHdr", photoHdr)
         if (shootingMode == ShootingMode.PORTRAIT && VendorPhotoEffect.BOKEH in availableVendorEffects)
-            extensionSwitch(R.id.portrait_bokeh, R.string.portrait_bokeh, "portraitBokeh", portraitBokeh)
-        item(R.string.capture_aids) { dialog.dismiss();showCaptureAids() }
-        item(R.string.camera_controls) { dialog.dismiss();inProfessionalMode { showCameraControls() } }
-        item(R.string.professional_presets) { dialog.dismiss();inProfessionalMode(::showProfessionalPresets) }
-        panel.addView(Switch(this).apply { id=R.id.settings_mirror_selfies;setText(R.string.mirror_selfies)
-            isChecked=mirrorSelfies
-            setOnCheckedChangeListener { _,value -> mirrorSelfies=value } })
-        item(R.string.resolution) { dialog.dismiss();chooseResolution() }
-        panel.addView(Switch(this).apply { id=R.id.performance_recording;setText(R.string.performance_recording);isChecked=metrics.enabled
-            setOnCheckedChangeListener { _,value -> metrics.enable(value);restartMetricSampling() } })
-        item(R.string.performance_export) { performanceExport.launch("AICamera_性能记录.zip") }
-        item(R.string.diagnostics) { exportDiagnostics() }
-        dialog=AlertDialog.Builder(this).setTitle(R.string.settings).setView(android.widget.ScrollView(this).apply { addView(panel) }).setPositiveButton(R.string.close,null).show()
+            captureRows += extensionRow(R.id.portrait_bokeh, R.string.portrait_bokeh, "portraitBokeh", portraitBokeh)
+        captureRows += { AiUiStyle.switchRow(this, R.id.settings_mirror_selfies, R.string.mirror_selfies, mirrorSelfies) { mirrorSelfies = it } }
+        captureRows += { AiUiStyle.actionRow(this, R.string.capture_aids, aidsSummary) { dialog.dismiss(); showCaptureAids() } }
+        panel.addView(AiUiStyle.card(this) { addCardRows(this, captureRows) })
+
+        panel.addView(AiUiStyle.sectionTitle(this, R.string.settings_section_pro))
+        val presetCount = presetStore.names().size
+        val presetSummary = if (presetCount == 0) getString(R.string.professional_preset_empty) else getString(R.string.settings_preset_count, presetCount)
+        panel.addView(AiUiStyle.card(this) {
+            addCardRows(this, listOf(
+                { AiUiStyle.actionRow(this, R.string.camera_controls,
+                    if (professionalMode) getString(R.string.settings_mode_active) else null,
+                    accentSummary = professionalMode) { dialog.dismiss(); inProfessionalMode { showCameraControls() } } },
+                { AiUiStyle.actionRow(this, R.string.professional_presets, presetSummary) { dialog.dismiss(); inProfessionalMode(::showProfessionalPresets) } }
+            ))
+        })
+
+        panel.addView(AiUiStyle.sectionTitle(this, R.string.settings_section_ai))
+        val aiReady = guidance.ready()
+        panel.addView(AiUiStyle.card(this) {
+            addCardRows(this, listOf(
+                { AiUiStyle.actionRow(this, R.string.assistant_connection,
+                    getString(if (aiReady) R.string.settings_configured else R.string.settings_unconfigured),
+                    accentSummary = !aiReady) {
+                    dialog.dismiss()
+                    settingsRequest.launch(Intent(this@CameraActivity, ApiSettingsActivity::class.java))
+                } },
+                { AiUiStyle.actionRow(this, R.string.ai_controls) { dialog.dismiss(); showAIControls() } }
+            ))
+        })
+
+        val diagnosticsCard = AiUiStyle.card(this) {
+            addCardRows(this, listOf(
+                { AiUiStyle.switchRow(this@CameraActivity, R.id.performance_recording, R.string.performance_recording, metrics.enabled) { value ->
+                    metrics.enable(value); restartMetricSampling()
+                } },
+                { AiUiStyle.actionRow(this@CameraActivity, R.string.performance_export) { performanceExport.launch("AICamera_性能记录.zip") } },
+                { AiUiStyle.actionRow(this@CameraActivity, R.string.diagnostics) { exportDiagnostics() } }
+            ))
+        }.apply { visibility = View.GONE }
+        val chevron = TextView(this).apply { text = "▸"; textSize = 11f; setTextColor(AiUiStyle.TEXT_MUTED) }
+        val diagHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(10), dp(4), dp(4))
+            isClickable = true
+            addView(TextView(this@CameraActivity).apply {
+                setText(R.string.settings_section_diagnostics); textSize = 11f; setTextColor(AiUiStyle.TEXT_MUTED)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(chevron)
+            setOnClickListener {
+                val expand = diagnosticsCard.visibility != View.VISIBLE
+                diagnosticsCard.visibility = if (expand) View.VISIBLE else View.GONE
+                chevron.text = if (expand) "▾" else "▸"
+            }
+        }
+        panel.addView(diagHeader)
+        panel.addView(diagnosticsCard)
+
+        dialog=AlertDialog.Builder(this).setTitle(R.string.settings).setView(ScrollView(this).apply {
+            isVerticalScrollBarEnabled=false; addView(panel)
+        }).setPositiveButton(R.string.close,null).show()
         trackDialog(dialog);bottomPanel(dialog)
     }
     private fun inProfessionalMode(action: () -> Unit) {
-        if (!cameraOpen || busy() || restoring || applying || countdown.active()) return
+        if (!cameraOpen) { toast(R.string.camera_connecting); return }
+        if (busy() || restoring || applying || countdown.active()) { toast(R.string.parameter_busy); return }
         selectShootingMode(ShootingMode.PRO)
         if (!professionalMode) return
         pendingProAction = action
         updateControls()
     }
     private fun showProfessionalPresets() {
-        val names=presetStore.names()
-        val labels=(if(names.isEmpty()) arrayOf(getString(R.string.professional_preset_empty)) else names.toTypedArray())
-        val dialog=AlertDialog.Builder(this).setTitle(R.string.professional_presets)
-            .setSingleChoiceItems(labels,-1) { d,index ->
-                if(names.isNotEmpty()) {
-                    val value=presetStore.load(names[index])
-                    if(value!=null) runCatching {
-                        hardware.setManualExposure(value.iso,value.exposureNs)
-                        hardware.setManualFocus(value.focusDiopters)
-                        hardware.setWhiteBalance(value.whiteBalance)
-                        hardware.setAfMode(value.afMode)
-                        hardware.setAntibanding(value.antibanding)
-                        hardware.setNoiseReduction(value.noiseReduction)
-                        hardware.setEdgeMode(value.edgeMode)
-                        updateReadout();d.dismiss()
-                    }.onFailure { toast(R.string.ai_apply_failed) }
-                }
+        val wrapper=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(4),dp(14),dp(8)) }
+        val listHost=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        wrapper.addView(listHost)
+        lateinit var dialog: AlertDialog
+        fun summarize(value: ProfessionalSettings?): String {
+            if (value == null) return getString(R.string.pro_auto)
+            val parts = buildList {
+                if (value.iso != null) add("ISO ${value.iso}")
+                if (value.exposureNs != null) add(ProfessionalControls.shutter(value.exposureNs))
+                if (value.focusDiopters != null) add(String.format(java.util.Locale.ROOT, "%.2f D", value.focusDiopters))
+                if (value.whiteBalance != null) add("WB")
             }
+            return if (parts.isEmpty()) getString(R.string.pro_auto) else parts.joinToString(" · ")
+        }
+        fun rebuildPresets() {
+            listHost.removeAllViews()
+            val names=presetStore.names()
+            if (names.isEmpty()) {
+                listHost.addView(AiUiStyle.card(this) {
+                    addView(TextView(this@CameraActivity).apply {
+                        setText(R.string.professional_preset_empty)
+                        textSize=12f; setTextColor(AiUiStyle.TEXT_MUTED); gravity=android.view.Gravity.CENTER
+                        setPadding(0, dp(16), 0, dp(16))
+                    }, LinearLayout.LayoutParams(-1, -2))
+                })
+                return
+            }
+            listHost.addView(AiUiStyle.card(this) {
+                names.forEachIndexed { index, name ->
+                    if (index > 0) addView(AiUiStyle.hairline(this@CameraActivity, 0))
+                    val preset = presetStore.load(name)
+                    val row = LinearLayout(this@CameraActivity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(dp(2), dp(6), dp(2), dp(6))
+                    }
+                    val info = LinearLayout(this@CameraActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        isClickable = true
+                        setBackgroundResource(AiUiStyle.itemRipple(this@CameraActivity))
+                        setPadding(0, dp(2), dp(8), dp(2))
+                        addView(TextView(this@CameraActivity).apply {
+                            text = name; textSize = 12.5f; setTextColor(AiUiStyle.TEXT_PRIMARY)
+                        })
+                        addView(TextView(this@CameraActivity).apply {
+                            text = summarize(preset); textSize = 11f; setTextColor(AiUiStyle.TEXT_SECONDARY)
+                        })
+                        setOnClickListener {
+                            if (preset != null) runCatching {
+                                hardware.setManualExposure(preset.iso, preset.exposureNs)
+                                hardware.setManualFocus(preset.focusDiopters)
+                                hardware.setWhiteBalance(preset.whiteBalance)
+                                hardware.setAfMode(preset.afMode)
+                                hardware.setAntibanding(preset.antibanding)
+                                hardware.setNoiseReduction(preset.noiseReduction)
+                                hardware.setEdgeMode(preset.edgeMode)
+                                updateReadout(); dialog.dismiss()
+                            }.onFailure { toast(R.string.ai_apply_failed) }
+                        }
+                    }
+                    val deleteBtn = Button(this@CameraActivity, null, 0, R.style.CameraButton).apply {
+                        setText(R.string.settings_delete_short)
+                        textSize = 11.5f; setTextColor(AiUiStyle.TEXT_DANGER)
+                        minHeight = dp(34); minimumHeight = dp(34); setPadding(dp(8), 0, dp(4), 0)
+                        setOnClickListener { presetStore.delete(name); rebuildPresets() }
+                    }
+                    row.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(deleteBtn, LinearLayout.LayoutParams(-2, dp(34)))
+                    addView(row, LinearLayout.LayoutParams(-1, -2))
+                }
+            })
+        }
+        rebuildPresets()
+        dialog=AlertDialog.Builder(this).setTitle(R.string.professional_presets)
+            .setView(ScrollView(this).apply { isVerticalScrollBarEnabled=false; addView(wrapper) })
             .setNegativeButton(R.string.close,null)
             .setPositiveButton(R.string.professional_preset_save,null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val input=EditText(this).apply { setHint(R.string.professional_preset_name);setSingleLine() }
-                AlertDialog.Builder(this).setTitle(R.string.professional_preset_save).setView(input)
+                val input=EditText(this).apply {
+                    setHint(R.string.professional_preset_name);setSingleLine()
+                    AiUiStyle.run { applyCompactFieldStyle(this@CameraActivity) }
+                }
+                val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(4));addView(input) }
+                AlertDialog.Builder(this).setTitle(R.string.professional_preset_save).setView(box)
                     .setNegativeButton(R.string.close,null).setPositiveButton(R.string.save) { _,_ ->
                         val name=input.text.toString().trim().ifBlank { "预设 ${presetStore.names().size+1}" }
                         presetStore.save(name,hardware.professional)
-                    }.show().also { trackDialog(it) }
+                        rebuildPresets()
+                    }.show().also { trackDialog(it); bottomPanel(it) }
             }
         }
         trackDialog(dialog);dialog.show();bottomPanel(dialog)
@@ -1451,12 +1589,21 @@ class CameraActivity : ComponentActivity() {
             minLines=2;maxLines=4;filters=arrayOf(android.text.InputFilter.LengthFilter(500));isSaveEnabled=false
             inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
             importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+            AiUiStyle.run { applyCompactFieldStyle(this@CameraActivity) }
+            gravity=android.view.Gravity.TOP or android.view.Gravity.START
         }
-        val choices=LinearLayout(this)
+        val choices=LinearLayout(this).apply { setPadding(0,0,0,dp(8)) }
         val presets=listOf(Triple(R.string.intent_backlit,R.id.intent_backlit,"逆光人像，人物亮一点，背景不要过曝，颜色自然"),
             Triple(R.string.intent_natural,View.NO_ID,"自然暖色，保留真实肤色和人物外观"),
             Triple(R.string.intent_fullbody,View.NO_ID,"全身人像，构图自然，注意脚部与头顶留白"))
-        for ((label,id,value) in presets) choices.addView(Button(this).apply { this.id=id;setText(label);setOnClickListener { input.setText(value) } },LinearLayout.LayoutParams(0,dp(48),1f))
+        for ((idx,entry) in presets.withIndex()) {
+            val (label,id,value)=entry
+            choices.addView(Button(this).apply {
+                this.id=id;setText(label)
+                AiUiStyle.run { applyPillStyle(this@CameraActivity, textSp=11.5f, heightDp=34) }
+                setOnClickListener { input.setText(value) }
+            },LinearLayout.LayoutParams(0,dp(34),1f).apply { if(idx>0) marginStart=dp(6) })
+        }
         panel.addView(choices);panel.addView(input)
         fun apply(value: String,reset: Boolean=false) {
             intentStore.save(value);photographyRequest=value;assistantDraft=value;photographyHistory=emptyList();assistantTurns.clear()
@@ -1480,25 +1627,61 @@ class CameraActivity : ComponentActivity() {
         trackDialog(dialog);bottomPanel(dialog)
     }
     private fun showAIControls() {
-        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(8)) }
+        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(6),dp(16),dp(6)) }
         lateinit var dialog: AlertDialog
-        panel.addView(Button(this).apply { id=R.id.expression;setText(if (expression==ExpressionGoal.NEUTRAL) R.string.natural else R.string.smile)
+        fun sectionLabel(title: Int) {
+            panel.addView(TextView(this).apply {
+                setText(title);textSize=11f;setTextColor(AiUiStyle.TEXT_MUTED)
+                setPadding(dp(2),dp(6),dp(2),dp(4))
+            })
+        }
+        sectionLabel(R.string.ai_pref_expression)
+        panel.addView(Button(this).apply {
+            id=R.id.expression;setText(if (expression==ExpressionGoal.NEUTRAL) R.string.natural else R.string.smile)
+            AiUiStyle.run { applyPillStyle(this@CameraActivity, textColor=AiUiStyle.ACCENT, textSp=12.5f, heightDp=38) }
+            gravity=android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
             setOnClickListener { expression=if(expression==ExpressionGoal.NEUTRAL) ExpressionGoal.GENTLE_SMILE else ExpressionGoal.NEUTRAL
-                guidance.invalidate(intent=true);showExpression() } })
-        panel.addView(Button(this).apply { id=R.id.photography_intent;setText(R.string.photography_intent);setOnClickListener { dialog.dismiss();showPhotographyIntent() } })
+                guidance.invalidate(intent=true);showExpression() }
+        },LinearLayout.LayoutParams(-1,dp(38)))
+        sectionLabel(R.string.ai_pref_framing)
         val framingRow=LinearLayout(this)
-        for (value in listOf(getString(R.string.framing_free),getString(R.string.framing_half),getString(R.string.framing_full))) framingRow.addView(Button(this).apply {
+        val framingValues=listOf(getString(R.string.framing_free),getString(R.string.framing_half),getString(R.string.framing_full))
+        for ((idx,value) in framingValues.withIndex()) framingRow.addView(Button(this).apply {
             text=value;isSelected=framing==value
-            setTextColor(if (isSelected) android.graphics.Color.rgb(183,234,207) else android.graphics.Color.WHITE)
+            AiUiStyle.run { applyPillStyle(this@CameraActivity,
+                fill=if (isSelected) 0x26FFD348 else AiUiStyle.BG_FIELD,
+                textColor=if (isSelected) AiUiStyle.ACCENT else AiUiStyle.TEXT_PRIMARY,
+                stroke=if (isSelected) 0x66FFD348 else AiUiStyle.STROKE_SUBTLE,
+                textSp=12f, heightDp=36) }
             setOnClickListener { framing=value;guidance.invalidate(intent=true)
                 for (i in 0 until framingRow.childCount) (framingRow.getChildAt(i) as Button).apply {
-                    isSelected=text.toString()==value;setTextColor(if (isSelected) android.graphics.Color.rgb(183,234,207) else android.graphics.Color.WHITE)
+                    val active=text.toString()==value;isSelected=active
+                    AiUiStyle.run { applyPillStyle(this@CameraActivity,
+                        fill=if (active) 0x26FFD348 else AiUiStyle.BG_FIELD,
+                        textColor=if (active) AiUiStyle.ACCENT else AiUiStyle.TEXT_PRIMARY,
+                        stroke=if (active) 0x66FFD348 else AiUiStyle.STROKE_SUBTLE,
+                        textSp=12f, heightDp=36) }
                 }
             }
-        },LinearLayout.LayoutParams(0,dp(48),1f))
+        },LinearLayout.LayoutParams(0,dp(36),1f).apply { if(idx>0) marginStart=dp(6) })
         panel.addView(framingRow)
-        panel.addView(Switch(this).apply { setText(R.string.ai_auto);isChecked=autoApply;setOnCheckedChangeListener { _,value -> autoApply=value } })
-        if (manualLocks.isNotEmpty()) panel.addView(Button(this).apply { setText(R.string.ai_resume_controls);setOnClickListener { manualLocks.clear();invalidateControls();guidance.refresh();isEnabled=false } })
+        panel.addView(AiUiStyle.hairline(this, 8))
+        panel.addView(Button(this).apply {
+            id=R.id.photography_intent;setText(R.string.photography_intent)
+            AiUiStyle.run { applyPillStyle(this@CameraActivity, textSp=12.5f, heightDp=38) }
+            gravity=android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+            setOnClickListener { dialog.dismiss();showPhotographyIntent() }
+        },LinearLayout.LayoutParams(-1,dp(38)))
+        panel.addView(Switch(this).apply {
+            setText(R.string.ai_auto);isChecked=autoApply
+            AiUiStyle.run { applyCompactSwitchStyle(this@CameraActivity) }
+            setOnCheckedChangeListener { _,value -> autoApply=value }
+        },LinearLayout.LayoutParams(-1,dp(44)).apply { topMargin=dp(4) })
+        if (manualLocks.isNotEmpty()) panel.addView(Button(this).apply {
+            setText(R.string.ai_resume_controls)
+            AiUiStyle.run { applyPillStyle(this@CameraActivity, textColor=AiUiStyle.ACCENT, textSp=12f, heightDp=36) }
+            setOnClickListener { manualLocks.clear();invalidateControls();guidance.refresh();isEnabled=false }
+        },LinearLayout.LayoutParams(-1,dp(36)).apply { topMargin=dp(4) })
         dialog=AlertDialog.Builder(this).setTitle(R.string.ai_controls).setView(android.widget.ScrollView(this).apply { addView(panel) }).setPositiveButton(R.string.close,null).show()
         trackDialog(dialog);bottomPanel(dialog)
     }
@@ -1536,13 +1719,15 @@ class CameraActivity : ComponentActivity() {
         if(hardware.supportsOis) {
             val oisPanel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
             var updating=false
-            val toggle=Switch(this).apply { id=R.id.ois_enabled;setText(R.string.optical_stabilization)
+            val toggle=Switch(this).apply {
+                id=R.id.ois_enabled;setText(R.string.optical_stabilization)
+                AiUiStyle.run { applyCompactSwitchStyle(this@CameraActivity) }
                 setOnCheckedChangeListener { _,value -> if(!updating) {
                     invalidateControls();preferences.edit().putBoolean("opticalStabilization",value).apply();hardware.setOisEnabled(value)
                 } }
             }
-            val readback=TextView(this).apply { id=R.id.ois_readback;textSize=14f }
-            oisPanel.addView(toggle,LinearLayout.LayoutParams(-1,dp(48)));oisPanel.addView(readback)
+            val readback=TextView(this).apply { id=R.id.ois_readback;textSize=11.5f;setTextColor(AiUiStyle.TEXT_SECONDARY) }
+            oisPanel.addView(toggle,LinearLayout.LayoutParams(-1,dp(42)));oisPanel.addView(readback)
             localRefresh.refreshWhenVisible(oisPanel) {
                 updating=true;toggle.isChecked=hardware.oisRequested;toggle.isEnabled=!hardware.settling && hardware.supportsOis;updating=false
                 val actual=when(hardware.frame.oisMode) {
@@ -1557,8 +1742,8 @@ class CameraActivity : ComponentActivity() {
         fun slider(label: Int,maximum: Int,current: () -> Int,enabled: Boolean=true,read: () -> String,
                    change: (Int,() -> Unit) -> Unit) {
             val page=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(0,dp(8),0,dp(12)) }
-            val value=TextView(this).apply { text=read();textSize=28f;setTextColor(Color.rgb(239,239,235));typeface=android.graphics.Typeface.MONOSPACE;gravity=android.view.Gravity.CENTER }
-            page.addView(value,LinearLayout.LayoutParams(-1,dp(48)))
+            val value=TextView(this).apply { text=read();textSize=18f;setTextColor(Color.rgb(239,239,235));typeface=android.graphics.Typeface.MONOSPACE;gravity=android.view.Gravity.CENTER }
+            page.addView(value,LinearLayout.LayoutParams(-1,dp(36)))
             val bar=SeekBar(this).apply {
                 max=maximum;progress=current();isEnabled=enabled;contentDescription=getString(label)
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -1594,11 +1779,12 @@ class CameraActivity : ComponentActivity() {
             var updating=false
             val toggle=Switch(this).apply {
                 this.id=id; setText(label); isEnabled=supported; isChecked=current()
+                AiUiStyle.run { applyCompactSwitchStyle(this@CameraActivity) }
                 setOnCheckedChangeListener { _,value -> if (!updating) { invalidateControls(); change(value) } }
             }
             localRefresh.refreshWhenVisible(locks) { updating=true; toggle.isChecked=current(); toggle.isEnabled=supported && !hardware.settling && when(id) {
                 R.id.ae_lock -> !hardware.manualExposure;R.id.awb_lock -> hardware.professional.whiteBalance==null;R.id.af_lock -> hardware.professional.focusDiopters==null;else -> true };updating=false }
-            locks.addView(toggle,LinearLayout.LayoutParams(-1,dp(48)))
+            locks.addView(toggle,LinearLayout.LayoutParams(-1,dp(42)))
         }
         lockSwitch(R.string.af_lock,R.id.af_lock,hardware.supportsAf,{hardware.afLocked}) { value ->
             hardware.focus(preview.meteringPointFactory.createPoint(preview.width/2f,preview.height/2f),value,alsoExposure=false)
@@ -1618,12 +1804,17 @@ class CameraActivity : ComponentActivity() {
         val quality=android.widget.RadioGroup(this)
         for(value in listOf(85,95,100)) quality.addView(android.widget.RadioButton(this).apply {
             text=getString(R.string.jpeg_quality_value,value);isChecked=daily.jpegQuality==value
+            AiUiStyle.run { applyCompactRadioStyle() }
             setOnClickListener { if(value!=daily.jpegQuality) { dialog.dismiss();changeFormat(daily.copy(jpegQuality=value)) } }
-        },android.widget.RadioGroup.LayoutParams(-1,dp(48)))
+        },android.widget.RadioGroup.LayoutParams(-1,dp(40)))
         adjustments.page(R.string.pro_jpeg_quality,quality,R.id.pro_quality_tab)
         adjustments.page(R.string.pro_composition,captureAidsPanel(),R.id.pro_composition_tab)
         panel.addView(adjustments)
-        panel.addView(Button(this).apply { id=R.id.camera_undo;setText(R.string.camera_undo);isEnabled=undoState!=null || canUndoAiAdjustment;visibility=if (isEnabled) View.VISIBLE else View.GONE;setOnClickListener { restoreControls() } })
+        panel.addView(Button(this).apply {
+            id=R.id.camera_undo;setText(R.string.camera_undo)
+            AiUiStyle.run { applyPillStyle(this@CameraActivity, textColor=AiUiStyle.ACCENT, textSp=12f, heightDp=36) }
+            isEnabled=undoState!=null || canUndoAiAdjustment;visibility=if (isEnabled) View.VISIBLE else View.GONE;setOnClickListener { restoreControls() }
+        })
         val drawer=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
         val handle=TextView(this).apply {
             id=R.id.professional_drawer_handle;text="—";textSize=22f;gravity=android.view.Gravity.CENTER
@@ -1741,15 +1932,40 @@ class CameraActivity : ComponentActivity() {
         val sizes=hardware.jpegSizes()
         val choices=sizes.filter { it.width.toLong()*it.height>=300_000 }.ifEmpty { sizes }
             .distinctBy { PhotoViewfinderGeometry.fit(it.width,it.height,daily.aspect,true) }
-        val labels=arrayOf(getString(R.string.resolution_auto),*choices.map {
+        val entries=listOf(null to getString(R.string.resolution_auto))+choices.map {
             val (w,h)=PhotoViewfinderGeometry.fit(it.width,it.height,daily.aspect,true)
-            getString(R.string.resolution_value,w,h)
-        }.toTypedArray())
-        val dialog=AlertDialog.Builder(this).setTitle(R.string.resolution).setItems(labels) { _,index ->
-            val size=choices.getOrNull(index-1)
-            changeFormat(daily.copy(width=size?.width,height=size?.height))
-        }.setNegativeButton(R.string.close,null).show()
-        trackDialog(dialog)
+            it to getString(R.string.resolution_value,w,h)
+        }
+        lateinit var dialog: AlertDialog
+        val wrapper=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(4),dp(14),dp(8)) }
+        wrapper.addView(AiUiStyle.card(this) {
+            entries.forEachIndexed { index, (size, label) ->
+                if (index>0) addView(AiUiStyle.hairline(this@CameraActivity, 0))
+                val selected=daily.width==size?.width && daily.height==size?.height
+                val row=LinearLayout(this@CameraActivity).apply {
+                    orientation=LinearLayout.HORIZONTAL
+                    gravity=android.view.Gravity.CENTER_VERTICAL
+                    minHeight=dp(42)
+                    setBackgroundResource(AiUiStyle.itemRipple(this@CameraActivity))
+                    setPadding(dp(4),dp(6),dp(4),dp(6))
+                    isClickable=true
+                    addView(TextView(this@CameraActivity).apply {
+                        text=label
+                        textSize=12.5f
+                        setTextColor(if (selected) AiUiStyle.ACCENT else AiUiStyle.TEXT_PRIMARY)
+                    },LinearLayout.LayoutParams(0,-2,1f))
+                    if (selected) addView(TextView(this@CameraActivity).apply {
+                        text="✓"; textSize=12.5f; setTextColor(AiUiStyle.ACCENT)
+                    })
+                    setOnClickListener { dialog.dismiss();changeFormat(daily.copy(width=size?.width,height=size?.height)) }
+                }
+                addView(row,LinearLayout.LayoutParams(-1,-2))
+            }
+        })
+        dialog=AlertDialog.Builder(this).setTitle(R.string.resolution)
+            .setView(ScrollView(this).apply { isVerticalScrollBarEnabled=false; addView(wrapper) })
+            .setNegativeButton(R.string.close,null).show()
+        trackDialog(dialog);bottomPanel(dialog)
     }
     private fun restoreParameters(active: Camera,revision: Long) {
         val zoom=restoredZoom ?: if (shootingMode == ShootingMode.PORTRAIT) defaultModeZoom() else null; val ev=restoredExposure
